@@ -1,0 +1,19 @@
+[Unit]
+Description=autoshift-judge: local effort classifier for Claude Code (autoshift)
+After=default.target
+
+[Service]
+Type=simple
+# pipx / uv tool put the script here; change the path if you installed it elsewhere.
+ExecStart=%h/.local/bin/autoshift-judge serve --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=2
+# Inference is one CPU thread; keep it from competing with the desktop.
+Nice=5
+CPUQuota=100%
+MemoryMax=800M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

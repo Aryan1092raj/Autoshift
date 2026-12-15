@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "autoshift example (one JSONL line)",
+  "type": "object",
+  "required": ["id", "next_message", "source"],
+  "properties": {
+    "id": {"type": "string", "description": "stable id; sha1 of source + text when generated"},
+    "next_message": {"type": "string"},
+    "recent_conversation": {"type": "string", "description": "'user: ...\\nassistant: ...' tail, may be empty"},
+    "current_model": {"type": ["string", "null"], "description": "input context only, never predicted"},
+    "current_effort": {"enum": ["low", "medium", "high", "xhigh", "max", null]},
+    "effort": {"enum": ["low", "medium", "high", "xhigh", "max"], "description": "label (teacher argmax, outcome, or your own pick)"},
+    "effort_probs": {"type": "object", "description": "teacher soft label, keys low..max, sums to 1"},
+    "label_source": {"enum": ["teacher", "outcome", "user", "rules"]},
+    "source": {"type": "string", "description": "synthetic | transcript | public:<name> | gold"},
+    "group": {"type": "string", "description": "conversation id; splits never break a group"},
+    "split": {"enum": ["train", "val", "test"]}
+  }
+}

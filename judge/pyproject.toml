@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoshift-judge"
+version = "0.1.0"
+description = "Local CPU effort classifier for the autoshift Claude Code mod"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+# The trained model. Without these the rules judge answers.
+onnx = ["onnxruntime>=1.17", "tokenizers>=0.15", "numpy>=1.24"]
+
+[project.scripts]
+autoshift-judge = "autoshift_judge.cli:main"
+
+[tool.setuptools]
+packages = ["autoshift_judge"]

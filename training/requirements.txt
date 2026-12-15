@@ -1,0 +1,11 @@
+# Training runs on the laptop's RTX 4050. Install a CUDA build of torch first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# then: pip install -r training/requirements.txt
+transformers>=4.48
+tokenizers>=0.20
+numpy
+onnx
+onnxscript
+onnxruntime>=1.18
+anthropic>=1.0        # teacher labeling only
+peft>=0.13            # optional: --lora for decoder students (Gemma 3 270M, Qwen3-0.6B)

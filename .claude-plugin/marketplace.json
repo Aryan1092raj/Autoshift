@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "autoshift",
+  "description": "Autoshift: automatic reasoning effort for Claude Code with a local CPU judge.",
+  "owner": {
+    "name": "Aryan1092raj",
+    "url": "https://github.com/Aryan1092raj"
+  },
+  "plugins": [
+    {
+      "name": "autoshift",
+      "description": "Picks the reasoning effort for every prompt with a small local model (CPU), Haiku as fallback.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Aryan1092raj/Autoshift.git",
+        "path": "mod",
+        "ref": "main"
+      },
+      "category": "productivity"
+    }
+  ]
+}
