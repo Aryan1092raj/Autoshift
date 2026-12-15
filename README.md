@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/wallpaper-grid-dark.png" alt="Dot-grid wallpaper, dark" width="100%"></p>
-
 # autoshift
 
 Autoshift is a Claude Code mod that sets the reasoning effort for each prompt. A small fine-tuned model reads the prompt on your CPU and picks a level from `low` to `max`. The mod then sets `/effort` to that level before Claude answers.
