@@ -37,7 +37,14 @@ uv tool install "./judge[onnx]"          # puts autoshift-judge in ~/.local/bin
 
 Without the `onnx` extra, the judge uses only the rules judge. The rules judge needs no packages.
 
-The repository does not contain a trained model. Train one (see [Train a model](#train-a-model)), then install it:
+The repository does not contain a trained model. Download the published one from Hugging Face
+([aryanraj1092/autoshift-judge-mmbert-small](https://huggingface.co/aryanraj1092/autoshift-judge-mmbert-small)):
+
+```bash
+hf download aryanraj1092/autoshift-judge-mmbert-small --local-dir runs/final/onnx
+```
+
+Or train your own (see [Train a model](#train-a-model)). Then install it:
 
 ```bash
 autoshift-judge install-model runs/final/onnx
@@ -97,7 +104,7 @@ Use `--token-file` if the server listens on an address other than localhost.
 
 ## Train a model
 
-Training needs a CUDA GPU for a full run. Install CUDA PyTorch first, then the other packages:
+Training needs a CUDA GPU for a full run. Use any Python 3.11+ environment (venv or conda). If it already has a CUDA build of PyTorch, skip the first command. Otherwise install one that matches your driver, then the other packages:
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu128
@@ -124,10 +131,12 @@ training/smoke.sh /tmp/autoshift-smoke
 
 ## Tests
 
+Run them with the same Python environment you train with:
+
 ```bash
-UV_CACHE_DIR=$TMPDIR/uv uv venv .venv
-uv pip install --python .venv/bin/python -e "judge[onnx]"
-cd judge && ../.venv/bin/python -m unittest discover -s tests
+pip install -e "judge[onnx]"
+(cd judge && python -m unittest discover -s tests)
+python -m unittest discover -s training/tests
 ```
 
 The mod tests in `mod/tests/*.test.ts` import `claude-code/testing`. Run them inside the Claude Code plugin harness.
