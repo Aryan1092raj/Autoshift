@@ -195,7 +195,7 @@ const CARDS: readonly { id: SettingsCard; title: string; about: string }[] = [
   { id: 'effort', title: 'Effort', about: 'How hard Claude thinks. The slider tips close calls; Min and Max are hard limits.' },
   { id: 'model', title: 'Model', about: "Whether a simple prompt may run on a cheaper model, and which model writes a compaction." },
   { id: 'handoff', title: 'Handoff & alerts', about: 'The full handoff skill, when to suggest compacting, and which alerts show.' },
-  { id: 'show', title: 'Customize', about: 'How effortless looks and which parts it shows. Uninstall removes it.' },
+  { id: 'show', title: 'Customize', about: 'How autoshift looks and which parts it shows. Uninstall removes it.' },
   { id: 'judge', title: 'Judge', about: 'Haiku judges prompts and handoffs. Add Jev for quicker effort calls. Test checks it answers.' },
 ]
 // The Model card: the two ways to run. Effort follows the judge in both.
@@ -259,7 +259,7 @@ let DASH_EDGE = '#2a2a2f'
 /** The settings title's word in the website hero's style: crisp, going soft and grainy at its bottom right (a radial
  * mask fades the crisp copy out there and a copy through the site's #grainy filter takes over). The app gives the image
  * the band's font. */
-const SETTINGS_TITLE = `<svg xmlns="http://www.w3.org/2000/svg" width="92" height="28" viewBox="0 0 92 28"><defs><radialGradient id="c" cx="1" cy="1" r=".75" gradientTransform="matrix(.7 0 0 2.3 .3 -1.3)"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><radialGradient id="s" cx=".9" cy=".85" r=".55" gradientTransform="matrix(.7 0 0 2.3 .27 -1.1)"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="mc"><rect width="92" height="28" fill="url(#c)"/></mask><mask id="ms"><rect width="92" height="28" fill="url(#s)"/></mask><filter id="g" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="moved"/><feGaussianBlur in="moved" stdDeviation="0.35" result="soft"/><feComponentTransfer in="noise" result="dots"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer><feComposite in="soft" in2="dots" operator="in"/></filter></defs><g font-size="21" font-weight="600" letter-spacing="-.5"><text x="1" y="20" fill="#ffffff" mask="url(#mc)">effortless</text><g mask="url(#ms)"><text x="1" y="20" fill="#ffffff" filter="url(#g)">effortless</text></g></g></svg>`
+const SETTINGS_TITLE = `<svg xmlns="http://www.w3.org/2000/svg" width="92" height="28" viewBox="0 0 92 28"><defs><radialGradient id="c" cx="1" cy="1" r=".75" gradientTransform="matrix(.7 0 0 2.3 .3 -1.3)"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><radialGradient id="s" cx=".9" cy=".85" r=".55" gradientTransform="matrix(.7 0 0 2.3 .27 -1.1)"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="mc"><rect width="92" height="28" fill="url(#c)"/></mask><mask id="ms"><rect width="92" height="28" fill="url(#s)"/></mask><filter id="g" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="moved"/><feGaussianBlur in="moved" stdDeviation="0.35" result="soft"/><feComponentTransfer in="noise" result="dots"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer><feComposite in="soft" in2="dots" operator="in"/></filter></defs><g font-size="21" font-weight="600" letter-spacing="-.5"><text x="1" y="20" fill="#ffffff" mask="url(#mc)">autoshift</text><g mask="url(#ms)"><text x="1" y="20" fill="#ffffff" filter="url(#g)">autoshift</text></g></g></svg>`
 /** The mark as the settings bar shows it: big, tilted and faint, cut off by the bar. */
 const SETTINGS_MARK = MARK_SVG.replace('<g mask=', '<g opacity=".2" transform="rotate(9 50 50)" mask=')
 // The dashboard's mark (see dash-mark): its size, and its look with Auto off.
@@ -303,7 +303,7 @@ function markTitle(els: { Box: unknown; Text: unknown; Svg?: unknown }, key: str
   return (
     <B key={key} flexDirection="row" alignItems="center" flexShrink={1} minWidth={0}>
       <B flexShrink={0} marginRight={1} alignItems="center">
-        <S source={mark} alt="effortless" width={TITLE_MARK_SIZE} height={TITLE_MARK_SIZE} />
+        <S source={mark} alt="autoshift" width={TITLE_MARK_SIZE} height={TITLE_MARK_SIZE} />
       </B>
       <T color={color} bold wrap="truncate">{title.replace(/^✦ /, '')}</T>
     </B>
@@ -592,7 +592,7 @@ function warnJudge($: EngineInterface, reason: string) {
   void update($, judgeDown, () => reason).then(() => $.ui.invalidate('ui.render'))
   if (warned.has(reason)) return
   warned.add(reason)
-  $.ui.toast(`effortless: ${reason}. Haiku judges for now.`)
+  $.ui.toast(`autoshift: ${reason}. Haiku judges for now.`)
 }
 
 /** Which judge the person picked in the plugin's settings, and what it needs. */
@@ -1673,7 +1673,7 @@ async function compactCold($: EngineInterface, note = '') {
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error)
     void proof($, `compact failed: ${why}`)
-    $.ui.toast(`effortless: compact failed: ${why.slice(0, 140)}`)
+    $.ui.toast(`autoshift: compact failed: ${why.slice(0, 140)}`)
   } finally {
     await update($, isCompacting, () => false)
     // Complete, or gone when it failed (the toast says why).
@@ -1868,11 +1868,11 @@ async function writeHandoff($: EngineInterface) {
       return
     }
     // Nothing to fork (no reply yet) or the fork failed: write it as a turn, as before, and say why.
-    if (!outcome.startsWith('nothing-to-fork')) $.ui.toast(`effortless: the fork wrote no handoff (${outcome}); writing it as a turn`)
+    if (!outcome.startsWith('nothing-to-fork')) $.ui.toast(`autoshift: the fork wrote no handoff (${outcome}); writing it as a turn`)
     await $.prompt.submit({ text: HANDOFF_PROMPT })
   } catch (error) {
     await update($, handoffStage, () => null)
-    $.ui.toast(`effortless: handoff failed: ${(error instanceof Error ? error.message : String(error)).slice(0, 140)}`)
+    $.ui.toast(`autoshift: handoff failed: ${(error instanceof Error ? error.message : String(error)).slice(0, 140)}`)
   }
 }
 
@@ -1891,10 +1891,10 @@ export async function finishHandoff($: EngineInterface) {
       const copied = await $.ui.copy({ text: message }).catch(() => ({ isCopied: false as const }))
       // Under the reply already there, so the next reply takes it away.
       await setHandoffCard($, 'copied', handoffFull, true)
-      if (copied.isCopied) $.ui.toast('effortless: handoff copied. Paste it into a new chat.')
+      if (copied.isCopied) $.ui.toast('autoshift: handoff copied. Paste it into a new chat.')
       else {
         await $.prompt.fill({ text: message, mode: 'replace' })
-        $.ui.toast('effortless: the clipboard refused, so the handoff is in the prompt box')
+        $.ui.toast('autoshift: the clipboard refused, so the handoff is in the prompt box')
       }
       return
     }
@@ -1905,7 +1905,7 @@ export async function finishHandoff($: EngineInterface) {
     await $.prompt.submit({ text: handoffMessage(text, handoffThen, handoffFull ? config.handoffSkill : undefined) })
   } catch (error) {
     await update($, handoffCard, () => null)
-    $.ui.toast(`effortless: handoff failed: ${(error instanceof Error ? error.message : String(error)).slice(0, 140)}`)
+    $.ui.toast(`autoshift: handoff failed: ${(error instanceof Error ? error.message : String(error)).slice(0, 140)}`)
   } finally {
     handoffDriving = false
     await update($, handoffStage, () => null)
@@ -1918,7 +1918,7 @@ async function loadInstalledSkills($: EngineInterface) {
   const installed = await $.command.list().catch(() => [])
   // At most 25, handoff-like ones first: a picker with hundreds of options is more than the slot takes.
   const names = [...new Set(installed.filter(c => c.source === 'user' || c.source === 'plugin').map(c => c.name))]
-    .filter(name => !name.startsWith('effortless'))
+    .filter(name => !name.startsWith('autoshift'))
     .sort((a, b) => Number(!/handoff/i.test(a)) - Number(!/handoff/i.test(b)) || a.localeCompare(b))
     .slice(0, 25)
   await update($, installedSkills, () => names)
@@ -1972,7 +1972,7 @@ async function saveSetting($: EngineInterface, field: keyof typeof SETTING_FIELD
     .set('savedSettings', deny ? { ...kept, [SETTING_FIELDS[field]]: value } : others)
     .then(() => true)
     .catch(() => false)
-  if (deny && !stored) $.ui.toast(`effortless: could not save ${field}: ${String(deny).slice(0, 120)}`)
+  if (deny && !stored) $.ui.toast(`autoshift: could not save ${field}: ${String(deny).slice(0, 120)}`)
   const raw: Record<string, unknown> = {
     judge: config.judge,
     effortBias: String(config.bias),
@@ -2047,7 +2047,7 @@ async function saveJevKey($: EngineInterface, key: string, setJudge = true) {
   if (!clean) return
   const home = (await envUserProfile($)) ?? (await envHome($))
   if (!home) {
-    $.ui.toast('effortless: no home folder found to save the key in.')
+    $.ui.toast('autoshift: no home folder found to save the key in.')
     return
   }
   const path = `${home}/.config/jev/.env`
@@ -2055,7 +2055,7 @@ async function saveJevKey($: EngineInterface, key: string, setJudge = true) {
   try {
     await $.fs.write(path, withJevKey(typeof before === 'string' ? before : '', clean))
   } catch (error) {
-    $.ui.toast(`effortless: could not save the key: ${(error instanceof Error ? error.message : String(error)).slice(0, 120)}`)
+    $.ui.toast(`autoshift: could not save the key: ${(error instanceof Error ? error.message : String(error)).slice(0, 120)}`)
     return
   }
   await $.store.set('keyFromFile', true)
@@ -2064,7 +2064,7 @@ async function saveJevKey($: EngineInterface, key: string, setJudge = true) {
   if (setJudge && config.judge !== 'jev') await saveSetting($, 'judge', 'jev')
   await update($, judgeDown, () => null)
   warned.clear()
-  $.ui.toast('effortless: key saved. Jev judges from the next message.')
+  $.ui.toast('autoshift: key saved. Jev judges from the next message.')
   $.ui.invalidate('ui.render')
 }
 
@@ -2202,11 +2202,11 @@ async function pickJudge($: EngineInterface, choice: 'haiku' | 'jev') {
   await update($, setupDraft, d => ({ ...d, judge: choice === 'haiku' ? 'auto' : choice }))
   await markSetupDone($)
   if (choice === 'haiku') {
-    $.ui.toast('effortless: Haiku 5.5 judges, no key needed. Add a Jev key later for faster answers.')
+    $.ui.toast('autoshift: Haiku 5.5 judges, no key needed. Add a Jev key later for faster answers.')
     return goSetup($, 'lean')
   }
   if (choice === 'jev' && (await findTypesafeKey($))) {
-    $.ui.toast('effortless: Jev judges with the TypeSafe key it found.')
+    $.ui.toast('autoshift: Jev judges with the TypeSafe key it found.')
     return goSetup($, 'lean')
   }
   await goSetup($, choice)
@@ -2700,7 +2700,7 @@ function binSvg(color: string): string {
 }
 const GITHUB_MARK = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'
 const GITHUB_MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#ffffff" d="${GITHUB_MARK}"/></svg>`
-const REPO_URL = 'https://github.com/HeyCubit/effortless'
+const REPO_URL = 'https://github.com/Aryan1092raj/Autoshift'
 // GitHub's own dark ground, and the width of the panel that carries the star link on the Updated card.
 const GITHUB_BLACK = '#000000'
 const STAR_PANEL = 32
@@ -2721,11 +2721,11 @@ function uninstallButton($: EngineInterface, els: ReturnType<EngineInterface['ui
     uninstalling = false
     if (r.exitCode !== 0) {
       const why = (r.stderr || r.stdout).trim().split('\n').pop() ?? ''
-      $.ui.toast(`effortless: uninstall failed: ${noClaudeHint(why, await homeDir($)) ?? why}`)
+      $.ui.toast(`autoshift: uninstall failed: ${noClaudeHint(why, await homeDir($)) ?? why}`)
       $.ui.invalidate('ui.render')
       return
     }
-    $.ui.toast('effortless is uninstalled. Thanks for trying it.')
+    $.ui.toast('autoshift is uninstalled. Thanks for trying it.')
     const reloaded = await $.command.run({ command: 'reload-plugins', args: RELOAD_ARGS } as never).then(() => true, () => false)
     if (!reloaded) await typeCommand($, `/reload-plugins ${RELOAD_ARGS}`)
   }
@@ -2775,7 +2775,7 @@ function handoffCardTree($: EngineInterface, e: RenderInput<'AssistantMessage'> 
         ) : cardRunning(fresh.kind) ? (
           <Svg source={HANDOFF_SVG} alt="handing off" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
         ) : (
-          <Svg source={cardLanded(fresh.kind) ? DONE_SVG : BRAND_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+          <Svg source={cardLanded(fresh.kind) ? DONE_SVG : BRAND_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
         )}
       </Box>
       <Box key="reply-handoff-words" position="relative" flexDirection={quiet ? 'row' : 'column'} gap={quiet ? 1 : 0} flexShrink={1} minWidth={0}>
@@ -2809,9 +2809,9 @@ function handoffCardTree($: EngineInterface, e: RenderInput<'AssistantMessage'> 
 const RELEASES_URL = 'https://api.github.com/repos/HeyCubit/effortless/contents/public.json?ref=main'
 const WHATS_NEW_URL = 'https://heycubit.github.io/effortless/whats-new/'
 /** The site, the link Share copies for a friend. */
-const SITE_URL = 'https://heycubit.github.io/effortless/'
+const SITE_URL = 'https://github.com/Aryan1092raj/Autoshift'
 /** Where a bug is reported: a page on the site that opens a prefilled GitHub issue. */
-const REPORT_BUG_URL = 'https://heycubit.github.io/effortless/report/'
+const REPORT_BUG_URL = 'https://github.com/Aryan1092raj/Autoshift/issues/new'
 /** This install's version, read from its plugin.json at session start: the report page fills it in. */
 let ownVersion = ''
 /** How often a session looks for a new version, and how long ✕ on the offer keeps it away. */
@@ -2873,7 +2873,7 @@ async function latestFromGit($: EngineInterface): Promise<{ version: string; not
 async function latestAvailable($: EngineInterface): Promise<{ latest?: { version: string; note: string }; how: string }> {
   const fromGit = await latestFromGit($).catch(() => undefined)
   if (fromGit) return { latest: fromGit, how: `git ${fromGit.version}` }
-  const res = await $.http.fetch(`${RELEASES_URL}&t=${Date.now()}`, { headers: { accept: 'application/vnd.github.raw', 'user-agent': 'effortless' } }).catch((error: unknown) => ({ ok: false, status: 0, text: String(error) }))
+  const res = await $.http.fetch(`${RELEASES_URL}&t=${Date.now()}`, { headers: { accept: 'application/vnd.github.raw', 'user-agent': 'autoshift' } }).catch((error: unknown) => ({ ok: false, status: 0, text: String(error) }))
   const fromWeb = res.ok ? latestRelease(res.text) : undefined
   const web = res.ok ? (fromWeb ? `web ${fromWeb.version}` : 'web: unreadable') : `web refused (${res.status || res.text.slice(0, 80)})`
   const marketplace = `${$.plugin.root.replace(/[\\/]cache[\\/].*$/, '')}/marketplaces/effortless/public.json`
@@ -3098,14 +3098,14 @@ function updateCardTree($: EngineInterface, e: RenderInput<'AbovePrompt'>, card:
   const { Box, Text, Svg, Button, Link } = themedEls($.ui.resolve(e))
   const landed = card.stage === 'done'
   const words = {
-    offer: [`✦ effortless ${card.version} is out`, card.note || 'A new version is ready.'],
+    offer: [`✦ autoshift ${card.version} is out`, card.note || 'A new version is ready.'],
     updating: ['✦ Updating…', `Getting ${card.version}. Takes a few seconds.`],
     done: [`✦ Updated to ${card.version}`, card.detail ?? 'Loaded in this chat.'],
     failed: ['✦ Update failed', card.detail ?? 'Try again, or run claude plugin update autoshift@autoshift.'],
   }[card.stage]
   const share = async () => {
     const r = await $.ui.copy({ text: SITE_URL, surface: e.surface }).catch(() => ({ isCopied: false as const }))
-    $.ui.toast(r.isCopied ? 'Link copied. Send it to a friend.' : 'effortless: could not copy the link')
+    $.ui.toast(r.isCopied ? 'Link copied. Send it to a friend.' : 'autoshift: could not copy the link')
   }
   const hide = async () => {
     if (card.stage === 'offer') await $.store.set('updateHidden', { version: card.version, at: await $.clock.now() })
@@ -3138,7 +3138,7 @@ function updateCardTree($: EngineInterface, e: RenderInput<'AbovePrompt'>, card:
             ...(installLine
               ? [own('update-copy-box', <Button key="update-copy" variant="secondary" label="Copy install command" onPress={async () => {
                   const r = await $.ui.copy({ text: installLine, surface: e.surface }).catch(() => ({ isCopied: false as const }))
-                  $.ui.toast(r.isCopied ? 'Install command copied. Paste it in PowerShell or Terminal, then reopen the app.' : `effortless: run ${installLine}`)
+                  $.ui.toast(r.isCopied ? 'Install command copied. Paste it in PowerShell or Terminal, then reopen the app.' : `autoshift: run ${installLine}`)
                 }} />)]
               : []),
             own('update-go-box', <Button key="update-go" variant="primary" label="Try again" onPress={() => runUpdate($, card)} />),
@@ -3174,11 +3174,11 @@ function updateCardTree($: EngineInterface, e: RenderInput<'AbovePrompt'>, card:
       backgroundColor={landed ? UPDATED_BG : BRAND_BG} borderStyle="round" borderColor={landed ? UPDATED_EDGE : BRAND_EDGE}>
       {landed ? (
         <Box key="update-glow" position="absolute" top={-1} left={0} bottom={-1}>
-          <Svg source={UPDATED_GLOW_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+          <Svg source={UPDATED_GLOW_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
         </Box>
       ) : (
         <Box key="update-art" position="absolute" top={-1} right={0} bottom={-1}>
-          <Svg source={card.stage === 'updating' ? HANDOFF_SVG : BRAND_SVG} alt={card.stage === 'updating' ? 'updating' : 'effortless'} width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+          <Svg source={card.stage === 'updating' ? HANDOFF_SVG : BRAND_SVG} alt={card.stage === 'updating' ? 'updating' : 'autoshift'} width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
         </Box>
       )}
       <Box key="update-words" position="relative" flexDirection="column" flexShrink={1} minWidth={0}>
@@ -3569,7 +3569,7 @@ async function dashboardBand($: EngineInterface, e: RenderInput<'AbovePrompt'>) 
         // Auto off: the art goes, so the bar reads as resting, not working.
         v.auto ? (
           <Box key="dash-art" position="absolute" top={-1} right={0} bottom={-1}>
-            <Svg source={DASH_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+            <Svg source={DASH_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
           </Box>
         ) : null
       ) : null}
@@ -3592,7 +3592,7 @@ async function dashboardBand($: EngineInterface, e: RenderInput<'AbovePrompt'>) 
           {Svg ? (
             // The mark, as it is, where the ✦ stood; faded while Auto is off.
             <Box key="dash-mark" flexShrink={0} marginRight={1} alignItems="center">
-              <Svg source={v.auto ? MARK_SVG : DASH_MARK_OFF} alt="effortless" width={DASH_MARK_SIZE} height={DASH_MARK_SIZE} />
+              <Svg source={v.auto ? MARK_SVG : DASH_MARK_OFF} alt="autoshift" width={DASH_MARK_SIZE} height={DASH_MARK_SIZE} />
             </Box>
           ) : <Text color={v.auto ? ACCENT : DASH_DIM} bold>✦ </Text>}
           {/* A new effort shows in violet, then white (effortFlash): plain text in the app's font. An animated image of the
@@ -3981,12 +3981,12 @@ export const register: Register = (on, options) => {
     // A subagent's own compaction, the session's model by choice: Claude Code's own.
     if (e.agentId !== undefined || config.compactWith !== 'haiku') return next(e)
     // Ahead-of-time summaries would be written by the chat's model and then not used: none.
-    if (e.trigger === 'precompute') return { skip: 'effortless compacts with Haiku when it is time' }
+    if (e.trigger === 'precompute') return { skip: 'autoshift compacts with Haiku when it is time' }
     // The transcript comes with the event; read it if not (a test's engine hands none).
     const messages = Array.isArray(e.messages) && e.messages.length ? e.messages : await $.session.messages().catch(() => [])
     const got = await haikuCompaction($, messages, e.instructions).catch((error: unknown) => ({ fail: String(error).slice(0, 80) }))
     if ('fail' in got) {
-      $.ui.toast(`effortless: Haiku could not compact (${got.fail}). The chat's own model does it.`)
+      $.ui.toast(`autoshift: Haiku could not compact (${got.fail}). The chat's own model does it.`)
       return next(e)
     }
     lastHaikuCompact = Date.now()
@@ -4031,7 +4031,7 @@ export const register: Register = (on, options) => {
     ])
     // The command file lists /effortless before the session starts; registering it here makes plain /effortless the
     // mod's own command afterwards, instead of the file run as a skill.
-    void $.command.register({ name: 'effortless', description: 'effortless: settings, debug, handoff, setup, bench, auto, stats.' }).catch(() => undefined)
+    void $.command.register({ name: 'autoshift', aliases: ['effortless'], description: 'autoshift: settings, debug, handoff, setup, bench, auto, stats.' }).catch(() => undefined)
     void $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`).then(t => { ownVersion = String(JSON.parse(String(t)).version ?? '') }).catch(() => undefined)
     void afterLoad($).catch(() => undefined)
     void drainSetupSave($).catch(() => undefined)
@@ -4089,7 +4089,7 @@ export const register: Register = (on, options) => {
       if (e.reason === 'answer' && e.answer.trim()) handoffText = e.answer
       else {
         await update($, handoffStage, () => null)
-        $.ui.toast('effortless: the handoff was not written, nothing was cleared')
+        $.ui.toast('autoshift: the handoff was not written, nothing was cleared')
       }
     }
     if (!e.agentId) await runAppEffort($)
@@ -4109,14 +4109,14 @@ export const register: Register = (on, options) => {
     if (await read($, isAuto)) {
       await update($, isAuto, () => false)
       await $.store.set('isAuto', false)
-      $.ui.toast(`effortless: Auto is off. You picked ${EFFORT_LABELS[level]}; turn Auto on to hand it back.`)
+      $.ui.toast(`autoshift: Auto is off. You picked ${EFFORT_LABELS[level]}; turn Auto on to hand it back.`)
     }
     await choose($, { model: await sessionModel($), effort: level, why: 'your pick in the app', by: 'manual' })
     return result
   })
 
   on('command.run', async ($, e, next) => {
-    if (e.command !== 'effortless' && e.command !== 'effortless:effortless') return next(e)
+    if (e.command !== 'autoshift' && e.command !== 'autoshift:autoshift') return next(e)
     const wanted = await read($, suggestion)
     const arg = e.args.trim().toLowerCase()
     // /effortless card offer|updating|done|failed: draws that update card with made-up text, to look at it before a publish.
@@ -4127,19 +4127,19 @@ export const register: Register = (on, options) => {
         await update($, updateCard, () => null)
         return { text: 'The preview card is gone.' }
       }
-      if (!stages.includes(stage)) return { text: 'Use /effortless card offer, updating, done, failed or off.' }
+      if (!stages.includes(stage)) return { text: 'Use /autoshift card offer, updating, done, failed or off.' }
       const version = (await installedVersion($)) ?? '1.0.0'
       await update($, updateCard, () => ({
         stage: stage as UpdateCard['stage'], version, note: 'A short release note, as users see it.', at: Date.now(),
         ...(stage === 'failed' ? { detail: 'A made-up failure, for the look of the card.' } : {}),
       }))
       $.ui.invalidate('ui.render')
-      return { text: `The update card shows its "${stage}" look (a preview). /effortless card off clears it.` }
+      return { text: `The update card shows its "${stage}" look (a preview). /autoshift card off clears it.` }
     }
     if (arg === 'update') {
       await checkUpdate($).catch(() => undefined)
       const card = await read($, updateCard)
-      if (!card || card.stage === 'done') return { text: `effortless ${(await installedVersion($)) ?? ''} is the newest (${lastUpdateCheck}).` }
+      if (!card || card.stage === 'done') return { text: `autoshift ${(await installedVersion($)) ?? ''} is the newest (${lastUpdateCheck}).` }
       void runUpdate($, card)
       return { text: `Updating to ${card.version}…` }
     }
@@ -4212,7 +4212,7 @@ export const register: Register = (on, options) => {
           `hidden: ${config.hide.join(',') || 'nothing'}`,
           `model: ${config.modelAuto === 'on' ? `cheaper when it can, now ${routed ?? 'the chat\'s'}` : 'always the chat\'s'}`,
           lastRequest
-            ? `last request: app asked ${lastRequest.appModel} at ${lastRequest.appEffort ?? 'none'}, sent ${lastRequest.model} at ${lastRequest.effort ?? 'none'}${lastRequest.model === lastRequest.appModel && lastRequest.effort === lastRequest.appEffort ? ' (unchanged)' : ' (changed by effortless)'}, ${ago(lastRequest.at)}`
+            ? `last request: app asked ${lastRequest.appModel} at ${lastRequest.appEffort ?? 'none'}, sent ${lastRequest.model} at ${lastRequest.effort ?? 'none'}${lastRequest.model === lastRequest.appModel && lastRequest.effort === lastRequest.appEffort ? ' (unchanged)' : ' (changed by autoshift)'}, ${ago(lastRequest.at)}`
             : 'last request: none yet',
           `compact with: ${config.compactWith}${lastHaikuCompact ? `, last by Haiku ${ago(lastHaikuCompact)}` : ''}`,
         ].join(' | ') +
@@ -4223,12 +4223,12 @@ model used: ${lastRequest ? `${lastRequest.model} at ${lastRequest.effort ?? 'no
     }
     if (arg === 'settings') {
       await openPluginSettings($)
-      return { text: 'The effortless settings are open above the prompt.' }
+      return { text: 'The autoshift settings are open above the prompt.' }
     }
     if (arg === 'setup') {
       await update($, setupStep, () => 'pick')
       $.ui.invalidate('ui.render')
-      return { text: 'The effortless setup is open above the prompt.' }
+      return { text: 'The autoshift setup is open above the prompt.' }
     }
     if (arg === 'bench') {
       const cases = (JSON.parse(await $.fs.read(`${$.plugin.root}/bench/judge-cases.json`)) as { cases: BenchCase[] }).cases
@@ -4390,7 +4390,7 @@ Saved to ${out}.md and .json` }
         }
         if (wantsModel && verdict.model !== inUse && verdict.model !== declined) {
           await update($, suggestion, () => verdict.model)
-          $.ui.toast(`Suggestion: switch to ${verdict.model}? /effortless switch or /effortless keep`)
+          $.ui.toast(`Suggestion: switch to ${verdict.model}? /autoshift switch or /autoshift keep`)
         } else if (verdict.model === inUse) {
           await update($, suggestion, () => null)
         }
@@ -4442,7 +4442,7 @@ Saved to ${out}.md and .json` }
         await choose($, { model: await sessionModel($), effort: seen, why: 'your pick in the app', by: 'manual' })
         void proof($, `request ${e.index}: you set effort ${seen} yourself, Auto off`)
         // The app has no event for its effort picker: this is the first request after the pick, so say it plainly.
-        $.ui.toast(`effortless: Auto is off. You picked ${EFFORT_LABELS[seen as Effort] ?? seen}; turn Auto on to hand it back.`)
+        $.ui.toast(`autoshift: Auto is off. You picked ${EFFORT_LABELS[seen as Effort] ?? seen}; turn Auto on to hand it back.`)
         return yield* send(e)
       }
     }
@@ -4891,7 +4891,7 @@ Saved to ${out}.md and .json` }
       if (probeLevel === 1) {
         return (
           <Box key="probe" borderStyle="round" borderColor={BRAND_EDGE} paddingX={1}>
-            <Text>effortless probe 1: a bare box</Text>
+            <Text>autoshift probe 1: a bare box</Text>
           </Box>
         )
       }
@@ -4915,7 +4915,7 @@ Saved to ${out}.md and .json` }
             <Box key="settings-bar" position="absolute" top={-1} left={0} right={0} height={3.5} overflow="hidden" backgroundColor={DASH_HEAD}>
               {/* The mark, big, tilted and cut off by the bar's edges, behind the title and the buttons. */}
               <Box key="settings-bar-mark" position="absolute" top={-2} right={20} marginTop={1}>
-                <Svg source={SETTINGS_MARK} alt="effortless mark" width={140} height={140} />
+                <Svg source={SETTINGS_MARK} alt="autoshift mark" width={140} height={140} />
               </Box>
               {/* A hairline along the bar's bottom: a one-pixel image stretched across (a Box cannot draw one pixel). */}
               <Box key="settings-rule" position="absolute" bottom={0} left={0} right={0} height={1} alignItems="flex-end">
@@ -4929,7 +4929,7 @@ Saved to ${out}.md and .json` }
           {headRow([
           <Box key="settings-title" {...(term ? { flexShrink: 0 } : { position: 'absolute', top: 0, left: 2, height: 2.5 })} flexDirection="row" alignItems="center" gap={1}>
             {term ? <Text color={ACCENT} bold>✦</Text> : null}
-            {Svg && !term ? <Svg source={SETTINGS_TITLE} alt="effortless" width={92} height={28} /> : <Text color={DASH_TEXT} bold>effortless</Text>}
+            {Svg && !term ? <Svg source={SETTINGS_TITLE} alt="autoshift" width={92} height={28} /> : <Text color={DASH_TEXT} bold>autoshift</Text>}
             {ownVersion ? <Text color="#6b6b73">v{ownVersion}</Text> : null}
             {/* Inside a part: Back to the cards, then the part's name. */}
             {card === null ? (
@@ -4962,7 +4962,7 @@ Saved to ${out}.md and .json` }
             {term ? (
               <Button key="settings-bug" plain dimColor label="Report a bug" onPress={async () => {
                 const r = await $.ui.copy({ text: bugUrl, surface: e.surface }).catch(() => ({ isCopied: false as const }))
-                $.ui.toast(r.isCopied ? `Bug report link copied: ${bugUrl}` : `effortless: report a bug at ${bugUrl}`)
+                $.ui.toast(r.isCopied ? `Bug report link copied: ${bugUrl}` : `autoshift: report a bug at ${bugUrl}`)
               }} />
             ) : (
               <Text color="#9a9aa3"><Link href={bugUrl} label="Report a bug" /></Text>
@@ -5088,7 +5088,7 @@ Saved to ${out}.md and .json` }
             pick({ key: "settings-compact-with", label: "Compact with", value: shown.compactWith, options: [{ value: 'haiku', label: 'Haiku 5.5' }, { value: 'session', label: "Chat's model" }], onSelect: set('compactWith') }),
           ])) : card === 'handoff' ? (bare ? [] : [
             pick({ key: "settings-skill", label: "Handoff skill", value: shown.handoffSkill || '-', options: [
-                { value: '-', label: 'effortless (built in)' },
+                { value: '-', label: 'autoshift (built in)' },
                 ...[...new Set([...(shown.handoffSkill ? [shown.handoffSkill] : []), ...skillNames])].map(name => ({ value: name, label: `/${name}` })),
               ], onSelect: v => set('handoffSkill')(v === '-' ? '' : v) }),
             pick({ key: "settings-swamp", label: "Compact alert at", value: shown.swampAt, options: SWAMP_STEPS.map(n => ({ value: String(n), label: `${n}%` })), onSelect: set('swampAt') }),
@@ -5124,7 +5124,7 @@ Saved to ${out}.md and .json` }
         <Box key="compact-bar" position="relative" flexDirection="row" alignItems="center" paddingX={1} overflow="hidden"
           backgroundColor={BRAND_BG} borderStyle="round" borderColor={BRAND_EDGE}>
           <Box key="compact-art" position="absolute" top={-1} right={0} bottom={-1}>
-            <Svg source={BRAND_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+            <Svg source={BRAND_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
           </Box>
           {/* Opening from the swamped band: its green fades out over the violet, then the entrance sweep. */}
           {nowCompact - compactOpenedAt < COMPACT_FADE_MS + 100 ? (
@@ -5251,7 +5251,7 @@ Saved to ${out}.md and .json` }
         <Box key="handoff-bar" position="relative" flexDirection="row" alignItems="center" paddingX={1} overflow="hidden"
           backgroundColor={BRAND_BG} borderStyle="round" borderColor={BRAND_EDGE}>
           <Box key="handoff-art" position="absolute" top={-1} right={0} bottom={-1}>
-            <Svg source={BRAND_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+            <Svg source={BRAND_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
           </Box>
           {/* The entrance as the bar opens, only then: a choice redraws the bar. */}
           {introLayer({ Box, Svg }, 'handoff', await introShows($, 'handoff'))}
@@ -5295,16 +5295,16 @@ Saved to ${out}.md and .json` }
       // (position="relative" does not lift it). The spacer keeps the words clear of them; room is their width in
       // columns. The art is still: every click redraws the band.
       const band = (words: unknown, room: number, controls: unknown[]) => e.surface === 'terminal' ? (
-        terminalPanel($, e, 'setup', counter ? `✦ effortless setup  ${counter}` : '✦ effortless setup', words, controls)
+        terminalPanel($, e, 'setup', counter ? `✦ autoshift setup  ${counter}` : '✦ autoshift setup', words, controls)
       ) : (
         <Box key="setup" position="relative" flexDirection="row" alignItems="center" paddingX={1} overflow="hidden"
           backgroundColor={BRAND_BG} borderStyle="round" borderColor={BRAND_EDGE}>
           <Box key="setup-art" position="absolute" top={-1} right={0} bottom={-1}>
-            <Svg source={BRAND_SVG} alt="effortless" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
+            <Svg source={BRAND_SVG} alt="autoshift" width={FROST_WIDTH * 2} height={FROST_HEIGHT * 2} />
           </Box>
           <Box key="setup-words" position="relative" flexDirection="column" flexShrink={1} minWidth={0}>
             <Text color={ACCENT} bold wrap="truncate">
-              {counter ? `✦ effortless setup  ${counter}` : '✦ effortless setup'}
+              {counter ? `✦ autoshift setup  ${counter}` : '✦ autoshift setup'}
             </Text>
             {typeof words === 'string' ? <Text key="setup-what" wrap="truncate">{words}</Text> : words}
           </Box>
@@ -5383,7 +5383,7 @@ Saved to ${out}.md and .json` }
         return band('Who writes a Full ⇥ handoff?', 48, [
           <Select key="setup-skill" value={shown.handoffSkill || '-'}
             options={[
-              { value: '-', label: 'effortless (built in)' },
+              { value: '-', label: 'autoshift (built in)' },
               ...[...new Set([...(shown.handoffSkill ? [shown.handoffSkill] : []), ...skillNames])].map(name => ({ value: name, label: `/${name}` })),
             ]}
             onSelect={(v: string) => pick('handoffSkill', v === '-' ? '' : v)} />,
@@ -5449,7 +5449,7 @@ Saved to ${out}.md and .json` }
           detail: `${Math.round(heat.percent)}% of your ${window} limit used${resets ? ` · resets ${resets}` : ''}`,
           buttons: [
             <Button key="hot-save" variant="primary" hotkey="s" label={saving ? 'Save mode on' : 'Save mode'}
-              onPress={async () => { $.ui.toast(`effortless: ${await toggleSave($)}`) }} />,
+              onPress={async () => { $.ui.toast(`autoshift: ${await toggleSave($)}`) }} />,
             <Button key="hot-close" plain role="dismiss" label="✕" onPress={() => closeHot($, heat)} />,
           ],
         })
@@ -5473,7 +5473,7 @@ Saved to ${out}.md and .json` }
               variant="primary"
               label={saving ? 'Save mode on' : 'Save mode'}
               onPress={async () => {
-                $.ui.toast(`effortless: ${await toggleSave($)}`)
+                $.ui.toast(`autoshift: ${await toggleSave($)}`)
               }}
             />
             <Button key="hot-close" plain role="dismiss" label="✕" onPress={() => closeHot($, heat)} />

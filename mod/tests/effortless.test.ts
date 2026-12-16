@@ -151,7 +151,7 @@ describe('auto', () => {
     await step($, 'xhigh')
     expect(sent[0].effort).toBe('low')
     // Auto off, the app still on Extra (no change the mod could see): Extra goes out, not the judge's old low.
-    await $.command.run({ command: 'effortless', args: 'auto' })
+    await $.command.run({ command: 'autoshift', args: 'auto' })
     await step($, 'xhigh')
     expect(sent[1].effort).toBe('xhigh')
     await $.prompt.submit({ text: 'now plan the whole architecture', wait: false, origin: { kind: 'composer' } })
@@ -376,7 +376,7 @@ describe('two autos', () => {
     await $.turn.complete({ turnId: 't1', answer: '', durationMs: 1, isAborted: false, reason: 'completed' } as never)
     await step($, 'low')
     expect(sent[1].effort).toBe('low')
-    expect(await $.command.run({ command: 'effortless', args: 'auto' })).toBeDefined()
+    expect(await $.command.run({ command: 'autoshift', args: 'auto' })).toBeDefined()
     // Run from /effortless, the restore waits for the turn's end too; the turn before it already runs at your level.
     await step($, 'low')
     expect(sent[2].effort).toBe('xhigh')
@@ -397,7 +397,7 @@ describe('two autos', () => {
     for await (const _ of $.turn.step({ turnId: 't2', index: 0, model: 'claude-sonnet-5-5', effort: 'low', messageCount: 1 })) {
       // drain
     }
-    await $.command.run({ command: 'effortless', args: 'auto' })
+    await $.command.run({ command: 'autoshift', args: 'auto' })
     await $.turn.complete({ turnId: 't2', answer: '', durationMs: 1, isAborted: false, reason: 'completed' } as never)
     expect(ran).toEqual(['/effort low', '/effort xhigh'])
   })
@@ -493,7 +493,7 @@ describe('typed commands', () => {
 
 describe('footer text', () => {
   const PURPLE = '#a79cf7'
-  const auto = async ($: Engine) => String((await $.command.run({ command: 'effortless', args: 'auto' })).text)
+  const auto = async ($: Engine) => String((await $.command.run({ command: 'autoshift', args: 'auto' })).text)
   const saving = (on: On, outputTokens: number) =>
     on('turn.step', async function* (_$, e) {
       return {
@@ -505,7 +505,7 @@ describe('footer text', () => {
         usage: { ...USAGE, output_tokens: outputTokens, model: 'claude-opus-5-5' },
       } as never
     })
-  const asked = async ($: Engine) => String((await $.command.run({ command: 'effortless', args: 'stats' })).text)
+  const asked = async ($: Engine) => String((await $.command.run({ command: 'autoshift', args: 'stats' })).text)
 
   test('the footer is purple text and one small button; no box, nothing lit', async ($, on) => {
     engine(on)
@@ -653,7 +653,7 @@ describe('footer text', () => {
     await footer.unmount()
   })
 
-  test('/effortless stats reports the measured cost of every token kind, per effort, and the judge', async ($, on) => {
+  test('/autoshift stats reports the measured cost of every token kind, per effort, and the judge', async ($, on) => {
     engine(on)
     mock.clock(on)
     judgeSays(on, '{"model":"sonnet","effort":"low","why":"simple"}')
@@ -946,14 +946,14 @@ describe('cache countdown', () => {
     await band.unmount()
   })
 
-  test('/effortless cold shows Cold and the Compact button at once, for testing', async ($, on) => {
+  test('/autoshift cold shows Cold and the Compact button at once, for testing', async ($, on) => {
     engine(on)
     mock.clock(on)
     answer(on, { ephemeral_1h_input_tokens: 500 })
     await start($, on)
     const footer = await $.ui.mount(FOOTER)
     await step($)
-    const reply = await $.command.run({ command: 'effortless', args: 'cold' })
+    const reply = await $.command.run({ command: 'autoshift', args: 'cold' })
     expect(String(reply.text)).toContain('cold')
     expect(await drawn(footer)).toContain(shows('❄ Cold'))
     expect(await footer.find({ key: 'compact' })).toBeUndefined()
@@ -1046,7 +1046,7 @@ describe('footer', () => {
     expect(ran).toEqual([])
   })
 
-  test('a different model is only suggested, and /effortless switch switches it', async ($, on) => {
+  test('a different model is only suggested, and /autoshift switch switches it', async ($, on) => {
     engine(on)
     judgeSays(on, '{"model":"haiku","effort":"low","why":"simple"}')
     const ran = recordCommands(on)
@@ -1166,7 +1166,7 @@ describe('review fixes', () => {
     expect(sent[1].effort).toBe('low')
   })
 
-  test('/effortless switch switches to the suggested model and /effortless keep turns it down', async ($, on) => {
+  test('/autoshift switch switches to the suggested model and /autoshift keep turns it down', async ($, on) => {
     engine(on)
     judgeSays(on, '{"model":"haiku","effort":"low","why":"simple"}')
     const ran = recordCommands(on)
@@ -1175,13 +1175,13 @@ describe('review fixes', () => {
     await ui.press({ key: 'auto-model' })
 
     await $.prompt.submit({ text: 'hej', wait: false, origin: { kind: 'composer' } })
-    const result = await $.command.run({ command: 'effortless', args: 'switch' })
+    const result = await $.command.run({ command: 'autoshift', args: 'switch' })
     await mocked.advance(10)
     expect(String(result.text)).toContain('haiku')
     expect(ran).toContain('/model haiku')
 
     await $.prompt.submit({ text: 'a new question about something else', wait: false, origin: { kind: 'composer' } })
-    const kept = await $.command.run({ command: 'effortless', args: 'keep' })
+    const kept = await $.command.run({ command: 'autoshift', args: 'keep' })
     expect(String(kept.text)).toContain('Keeping')
     await ui.unmount()
   })
@@ -1375,7 +1375,7 @@ describe('setup guide', () => {
     await mocked.advance(16_000)
     expect(said.join(' ')).not.toContain('could not save')
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
-    await $.command.run({ command: 'effortless', args: 'settings' })
+    await $.command.run({ command: 'autoshift', args: 'settings' })
     const panel = await $.ui.mount(DESK)
     expect(await drawn(panel)).toContain('Haiku')
     await panel.press({ key: 'settings-card-judge' })
@@ -1415,7 +1415,7 @@ describe('setup guide', () => {
     await clickable(band, 'setup-actions')
     // Branded: the name in the footer's purple, the step counter beside it.
     expect(await drawn(band)).toContain('"color":"#a79cf7"')
-    expect(await drawn(band)).toContain('✦ effortless setup  1/4')
+    expect(await drawn(band)).toContain('✦ autoshift setup  1/4')
     expect(await drawn(band)).toContain('Just Haiku (no key)')
     // The right side: a still SVG (every click redraws the band, and a redrawn animation flickers) with the gradient.
     const first = await drawn(band)
@@ -1468,7 +1468,7 @@ describe('setup guide', () => {
     // A new session: the guide stays closed; /effortless setup opens it again.
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
     await expect($.ui.mount(DESK)).rejects.toThrow()
-    await $.command.run({ command: 'effortless', args: 'setup' })
+    await $.command.run({ command: 'autoshift', args: 'setup' })
     const again = await $.ui.mount(DESK)
     expect(await again.find({ key: 'setup-jev' })).toBeDefined()
     await again.unmount()
@@ -1576,7 +1576,7 @@ describe('judge benchmark', () => {
     expect(report).toContain('haiku b: said medium, wanted high')
   })
 
-  test('/effortless bench runs every case through Haiku, keeps follow-ups, and writes the report', async ($, on) => {
+  test('/autoshift bench runs every case through Haiku, keeps follow-ups, and writes the report', async ($, on) => {
     engine(on)
     mock.clock(on)
     const asked = judgeSays(on, '{"model":"sonnet","effort":"low","why":"x"}')
@@ -1590,7 +1590,7 @@ describe('judge benchmark', () => {
     on('session.start', (_$, e) => ({ cwd: e.cwd }) as never)
     on('command.register', () => ({ value: undefined }) as never)
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
-    const res = await $.command.run({ command: 'effortless', args: 'bench' })
+    const res = await $.command.run({ command: 'autoshift', args: 'bench' })
     expect(asked.length).toBe(1)
     expect(res.text).toContain('| haiku | 100% |')
     expect(res.text).toContain('| always medium |')
@@ -1774,7 +1774,7 @@ describe('cold band', () => {
     await guide.press({ key: 'setup-haiku' })
     await guide.press({ key: 'setup-close' })
     await guide.unmount()
-    await $.command.run({ command: 'effortless', args: 'cold' })
+    await $.command.run({ command: 'autoshift', args: 'cold' })
     const band = await $.ui.mount(DESK)
     expect(await drawn(band)).toContain('Chat went cold')
     expect(await drawn(band)).toContain('class=\\"f\\"')
@@ -1874,7 +1874,7 @@ describe('handoff', () => {
     })
     const mocked = mock.clock(on)
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
-    await $.command.run({ command: 'effortless', args: 'cold' })
+    await $.command.run({ command: 'autoshift', args: 'cold' })
     const footer = await $.ui.mount(FOOTER)
     await handOff($, footer, ['handoff-quick'])
     await mocked.advance(2500)
@@ -1932,7 +1932,7 @@ describe('handoff', () => {
     await footer.unmount()
   })
 
-  test("without a skill, Full is effortless's own: a turn that checks git and saves HANDOFF.md, no fork", async ($, on) => {
+  test("without a skill, Full is autoshift's own: a turn that checks git and saves HANDOFF.md, no fork", async ($, on) => {
     const { forked, submitted } = handoffEngine(on)
     const mocked = mock.clock(on)
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
@@ -2101,7 +2101,7 @@ describe('handoff', () => {
     await footer.unmount()
   })
 
-  test('a fork that writes nothing says why: in a toast and in /effortless debug, and the turn takes over', async ($, on) => {
+  test('a fork that writes nothing says why: in a toast and in /autoshift debug, and the turn takes over', async ($, on) => {
     mock.store(on)
     mock.env(on, { EFFORTLESS_MODEL_UI: '1', AUTOSHIFT_UPDATES: '1' })
     on('ui.status', () => ({ value: undefined }))
@@ -2129,7 +2129,7 @@ describe('handoff', () => {
     await mocked.advance(1000)
     expect(submitted.at(-1)).toBe(HANDOFF_PROMPT)
     expect(toasts.join(' ')).toContain('api-error 529 overloaded')
-    const debug = String((await $.command.run({ command: 'effortless', args: 'debug' })).text)
+    const debug = String((await $.command.run({ command: 'autoshift', args: 'debug' })).text)
     expect(debug).toContain('last fork: api-error 529 overloaded')
     await footer.unmount()
   })
@@ -2323,22 +2323,22 @@ describe('swamp band and setup entry', () => {
     await band.unmount()
   })
 
-  test('/effortless save switches save mode on and off', async ($, on) => {
+  test('/autoshift save switches save mode on and off', async ($, on) => {
     engine(on)
     mock.clock(on)
     await start($, on)
-    expect(String((await $.command.run({ command: 'effortless', args: 'save' })).text)).toContain('save mode on')
-    expect(String((await $.command.run({ command: 'effortless', args: 'save' })).text)).toContain('save mode off')
+    expect(String((await $.command.run({ command: 'autoshift', args: 'save' })).text)).toContain('save mode on')
+    expect(String((await $.command.run({ command: 'autoshift', args: 'save' })).text)).toContain('save mode off')
   })
 
   test('save mode paints the footer level ember; off again, it is purple', async ($, on) => {
     engine(on)
     mock.clock(on)
     await start($, on)
-    await $.command.run({ command: 'effortless', args: 'save' })
+    await $.command.run({ command: 'autoshift', args: 'save' })
     const footer = await $.ui.mount(FOOTER)
     expect(await drawn(footer)).toContain('"color":"#f08a3c"')
-    await $.command.run({ command: 'effortless', args: 'save' })
+    await $.command.run({ command: 'autoshift', args: 'save' })
     await footer.unmount()
     const again = await $.ui.mount(FOOTER)
     const text = await drawn(again)
@@ -2513,7 +2513,7 @@ describe('settings panel', () => {
     const guide = await $.ui.mount(DESK_BAND)
     await guide.press({ key: 'setup-close' })
     await guide.unmount()
-    await $.command.run({ command: 'effortless', args: 'down' } as never)
+    await $.command.run({ command: 'autoshift', args: 'down' } as never)
     const down = await $.ui.mount(DESK_BAND)
     await down.press({ key: 'down-settings' })
     await down.unmount()
@@ -2602,10 +2602,10 @@ describe('switching parts off', () => {
 })
 
 describe('the command file', () => {
-  test('/effortless:effortless, as the app may name the command file, is answered by the mod', async ($, on) => {
+  test('/autoshift:autoshift, as the app may name the command file, is answered by the mod', async ($, on) => {
     engine(on)
     mock.clock(on)
-    const answer = await $.command.run({ command: 'effortless:effortless', args: 'settings' } as never)
+    const answer = await $.command.run({ command: 'autoshift:autoshift', args: 'settings' } as never)
     expect(String((answer as { text?: string }).text)).toContain('settings are open')
   })
 })
@@ -2647,7 +2647,7 @@ describe('progress bar rules', () => {
     expect(afterPrompt({ phase: 'asking', steps }, said)?.phase).toBe('working')
     expect(afterPrompt({ phase: 'paused', steps }, said)?.phase).toBe('working')
     expect(afterPrompt({ phase: 'done', steps }, said)).toBeNull()
-    expect(afterPrompt({ phase: 'done', steps }, { text: '/effortless debug', origin: { kind: 'composer' } })?.phase).toBe('done')
+    expect(afterPrompt({ phase: 'done', steps }, { text: '/autoshift debug', origin: { kind: 'composer' } })?.phase).toBe('done')
   })
 
   test('where it shows, what it says, and when the judge calls a turn big', () => {
@@ -2663,10 +2663,10 @@ describe('progress bar rules', () => {
   })
 
   test('Windows plays the chime with PowerShell; elsewhere the app plays it', () => {
-    const argv = soundArgv('C:\\Users\\x\\plugins\\effortless', 'sounds/done.wav')
+    const argv = soundArgv('C:\\Users\\x\\plugins\\autoshift', 'sounds/done.wav')
     expect(argv?.[0]).toBe('powershell.exe')
-    expect(argv?.join(' ')).toContain("SoundPlayer 'C:\\Users\\x\\plugins\\effortless\\sounds\\done.wav'")
-    expect(soundArgv('/Users/x/.claude/plugins/effortless', 'sounds/done.wav')).toBeNull()
+    expect(argv?.join(' ')).toContain("SoundPlayer 'C:\\Users\\x\\plugins\\autoshift\\sounds\\done.wav'")
+    expect(soundArgv('/Users/x/.claude/plugins/autoshift', 'sounds/done.wav')).toBeNull()
   })
 
 })
@@ -2706,7 +2706,7 @@ describe('terminal bands', () => {
       const guide = await $.ui.mount(at(120))
       await guide.press({ key: 'setup-close' })
       await guide.unmount()
-      await $.command.run({ command: 'effortless', args: kind } as never)
+      await $.command.run({ command: 'autoshift', args: kind } as never)
       const wide = await $.ui.mount(at(120))
       const text = await drawn(wide)
       expect(text).toContain('"type":"Raster"')
@@ -2732,7 +2732,7 @@ describe('terminal bands', () => {
     const guide = await $.ui.mount(at(36))
     await guide.press({ key: 'setup-close' })
     await guide.unmount()
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount(at(36))
     const text = await drawn(panel)
     // No blank buttons laid over the cards: a terminal paints their spaces over the title and summary.
@@ -2742,7 +2742,7 @@ describe('terminal bands', () => {
     expect(text).not.toMatch(/"key":"settings-(title|actions)"[^}]*"position":"absolute"/)
     expect(text).not.toContain('"href"')
     await panel.press({ key: 'settings-bug' })
-    expect(copied[0]).toContain('heycubit.github.io/effortless/report/')
+    expect(copied[0]).toContain('github.com/Aryan1092raj/Autoshift/issues/new')
     await panel.press({ key: 'settings-card-effort' })
     expect(await drawn(panel)).toContain('Helpers')
     expect(await drawn(panel)).not.toContain(' '.repeat(40))
@@ -2790,7 +2790,7 @@ describe('dashboard', () => {
       await $.prompt.submit({ text, wait: false, origin: { kind: 'composer' } })
       await step($)
     }
-    const cacheLine = async () => String((await $.command.run({ command: 'effortless', args: 'debug' })).text).split(' | ').find(l => l.startsWith('cache:')) ?? ''
+    const cacheLine = async () => String((await $.command.run({ command: 'autoshift', args: 'debug' })).text).split(' | ').find(l => l.startsWith('cache:')) ?? ''
     // A hard prompt on the chat's own model warms the Opus cache.
     await ask('{"model":"opus","effort":"high","why":"big refactor"}', 'refactor the whole auth layer')
     expect(sent.at(-1)).toBe('claude-opus-5-5')
@@ -2859,7 +2859,7 @@ describe('dashboard', () => {
     }
     await ask(HAIKU, 'what is the folder for the tests')
     expect(sent.at(-1)).toBe('claude-haiku-5-5')
-    const stats = String((await $.command.run({ command: 'effortless', args: 'stats' })).text)
+    const stats = String((await $.command.run({ command: 'autoshift', args: 'stats' })).text)
     expect(stats).toContain('Cheaper model: 2 prompts moved down, 1 redone (50 %)')
   })
 
@@ -2999,15 +2999,15 @@ describe('dashboard', () => {
     await step($, 'low')
     expect(sent.at(-1)!.effort).toBe('low')
     expect(said.join(' ')).toContain('Auto is off. You picked Low')
-    expect(String((await $.command.run({ command: 'effortless', args: 'auto' })).text)).toContain('Auto on')
+    expect(String((await $.command.run({ command: 'autoshift', args: 'auto' })).text)).toContain('Auto on')
   })
 
-  test('/effortless debug says what the app asked for and what was sent', async ($, on) => {
+  test('/autoshift debug says what the app asked for and what was sent', async ($, on) => {
     engine(on)
     const sent = recordSteps(on)
-    const debug = async () => String((await $.command.run({ command: 'effortless', args: 'debug' })).text)
+    const debug = async () => String((await $.command.run({ command: 'autoshift', args: 'debug' })).text)
     expect(await debug()).toContain('last request: none yet')
-    await $.command.run({ command: 'effortless', args: 'auto' })
+    await $.command.run({ command: 'autoshift', args: 'auto' })
     await step($, 'xhigh')
     expect(sent.at(-1)!.effort).toBe('xhigh')
     expect(await debug()).toContain('last request: app asked claude-opus-5-5 at xhigh, sent claude-opus-5-5 at xhigh (unchanged)')
@@ -3041,7 +3041,7 @@ describe('dashboard', () => {
     await ask(HAIKU, 'what is the folder called')
     await ask(HAIKU, 'no problem, now what is the tests folder called')
     expect(sent.at(-1)).toBe('claude-haiku-5-5')
-    expect(String((await $.command.run({ command: 'effortless', args: 'stats' })).text)).toContain('0 redone')
+    expect(String((await $.command.run({ command: 'autoshift', args: 'stats' })).text)).toContain('0 redone')
   })
 
   test('the bench report says whether low confidence predicts a miss, and which models the judges picked', () => {
@@ -3242,7 +3242,7 @@ describe('dashboard', () => {
     mock.clock(on)
     await start($, on)
     await closeSetup($, DESK_BAND)
-    await $.command.run({ command: 'effortless', args: 'hot' } as never)
+    await $.command.run({ command: 'autoshift', args: 'hot' } as never)
     const band = await $.ui.mount(DESK_BAND)
     expect(await drawn(band)).toContain('Running hot')
     expect(await band.find({ key: 'dash-auto' })).toBeUndefined()
@@ -3401,7 +3401,7 @@ describe('a message typed while a turn runs', () => {
     const says = { effort: 'high' }
     judgeSaysNow(on, says)
     const sent = recordSteps(on)
-    const auto = () => $.command.run({ command: 'effortless', args: 'auto' })
+    const auto = () => $.command.run({ command: 'autoshift', args: 'auto' })
 
     await $.prompt.submit({ text: 'refactor the whole auth module across the app', wait: false, origin: { kind: 'composer' } })
     await stepOf($, 't1', 0)
@@ -3483,7 +3483,7 @@ describe('updates', () => {
     await pastSetup(ui)
     await ui.press({ key: 'update-later' })
     expect(await drawn(ui)).not.toContain('is out')
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     expect(await panel.find({ key: 'settings-check-update' })).toBeDefined()
     await panel.press({ key: 'settings-check-update' })
@@ -3499,7 +3499,7 @@ describe('updates', () => {
     const ui = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await pastSetup(ui)
     await ui.press({ key: 'update-later' })
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await panel.press({ key: 'settings-check-update' })
     await settle()
@@ -3518,10 +3518,10 @@ describe('updates', () => {
     const w = world(on, { installed: '1.0.1', latest: '1.0.1', git: JSON.stringify([{ version: '1.0.2', note: 'From git.' }]) })
     await start($)
     await settle()
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await pastSetup(panel)
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const again = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await again.press({ key: 'settings-check-update' })
     await settle()
@@ -3544,7 +3544,7 @@ describe('updates', () => {
     expect(await drawn(ui)).toContain('Updated to 1.0.1')
     // A newer release lands while that card is still showing.
     v.latest = '1.0.2'
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await panel.press({ key: 'settings-check-update' })
     await settle()
@@ -3557,7 +3557,7 @@ describe('updates', () => {
     await settle()
     const ui = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await pastSetup(ui)
-    await $.command.run({ command: 'effortless', args: 'settings' } as never)
+    await $.command.run({ command: 'autoshift', args: 'settings' } as never)
     const panel = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await panel.press({ key: 'settings-check-update' })
     await settle()
@@ -3590,7 +3590,7 @@ describe('updates', () => {
     await settle()
     const ui = await $.ui.mount({ plugin: 'autoshift', surface: 'desktop', ...BAND })
     await pastSetup(ui)
-    expect(await drawn(ui)).toContain('effortless 1.0.1 is out')
+    expect(await drawn(ui)).toContain('autoshift 1.0.1 is out')
     expect((await ui.find({ key: 'update-go' }))?.text).toContain('Update')
 
     await ui.press({ key: 'update-later' })
@@ -3617,14 +3617,14 @@ describe('updates', () => {
   })
 
   test('syncPlan copies the installed version over the running cache folder, and nowhere else', () => {
-    const oldDir = 'C:\\Users\\x\\.claude\\plugins\\cache\\effortless-dev\\effortless\\1.57.0'
-    const newDir = 'C:\\Users\\x\\.claude\\plugins\\cache\\effortless-dev\\effortless\\1.59.0'
+    const oldDir = 'C:\\Users\\x\\.claude\\plugins\\cache\\effortless-dev\\autoshift\\1.57.0'
+    const newDir = 'C:\\Users\\x\\.claude\\plugins\\cache\\effortless-dev\\autoshift\\1.59.0'
     expect(syncPlan(oldDir, newDir)?.slice(0, 3)).toEqual(['robocopy', newDir, oldDir])
     expect(syncPlan('/h/.claude/plugins/cache/m/effortless/1.0.0', '/h/.claude/plugins/cache/m/effortless/1.0.1')).toEqual(['cp', '-R', '/h/.claude/plugins/cache/m/effortless/1.0.1/.', '/h/.claude/plugins/cache/m/effortless/1.0.0'])
     // The same folder, nothing installed, or a working copy outside the cache: nothing is written.
     expect(syncPlan(newDir, newDir)).toBeUndefined()
     expect(syncPlan(oldDir, undefined)).toBeUndefined()
-    expect(syncPlan('C:\\Users\\x\\Documents\\effortless', newDir)).toBeUndefined()
+    expect(syncPlan('C:\\Users\\x\\Documents\\autoshift', newDir)).toBeUndefined()
   })
 
   test('Update runs the two claude plugin commands, reloads, and the new version says Updated with a link', DESK, async ($, on) => {
@@ -3652,8 +3652,8 @@ describe('updates', () => {
     expect(text).toContain('Star on GitHub')
     await ui.press({ key: 'update-share-go' })
     await settle()
-    expect(w.copied).toEqual(['https://heycubit.github.io/effortless/'])
-    expect(text).toContain('github.com/HeyCubit/effortless')
+    expect(w.copied).toEqual(['https://github.com/Aryan1092raj/Autoshift'])
+    expect(text).toContain('github.com/Aryan1092raj/Autoshift')
     await ui.unmount()
   })
 
@@ -3716,7 +3716,7 @@ describe('updates', () => {
       'and the repository exists.',
     ].join('\r\n')
     expect(updateFailure(ssh)).toBe('Could not read from remote repository.')
-    expect(updateFailure('✘ Plugin "effortless" not found in marketplace\n')).toBe('Plugin "effortless" not found in marketplace')
+    expect(updateFailure('✘ Plugin "autoshift" not found in marketplace\n')).toBe('Plugin "autoshift" not found in marketplace')
     expect(updateFailure('network down')).toBe('network down')
     expect(updateFailure('x'.repeat(300))).toHaveLength(160)
     expect(updateFailure('')).toBe('')
@@ -3799,7 +3799,7 @@ describe('agent panel', () => {
 
   test('the demo shows a card per agent still going and folds the finished ones into one', async ($, on) => {
     await start($, on)
-    const reply = await $.command.run({ command: 'effortless', args: 'agents demo' })
+    const reply = await $.command.run({ command: 'autoshift', args: 'agents demo' })
     expect(String(reply.text)).toContain('agent panel')
     const pane = await $.ui.mount(PANE)
     const text = await drawn(pane)
@@ -3822,7 +3822,7 @@ describe('agent panel', () => {
     on('turn.complete', () => ({ text: '' }))
     await start($, on)
     await $.agent.spawn({ prompt: 'look around', description: 'find the hooks', subagentType: 'Explore' } as never)
-    await $.command.run({ command: 'effortless', args: 'agents' })
+    await $.command.run({ command: 'autoshift', args: 'agents' })
     const pane = await $.ui.mount(PANE)
     expect(await drawn(pane)).toContain('1 working')
     expect(await drawn(pane)).toContain('find the hooks')
@@ -3850,7 +3850,7 @@ describe('agent panel', () => {
     }
     // Helpers start at medium: a low verdict comes up to it.
     expect(sent.map(s => s.effort)).toEqual(['medium', 'medium'])
-    await $.command.run({ command: 'effortless', args: 'agents' })
+    await $.command.run({ command: 'autoshift', args: 'agents' })
     const pane = await $.ui.mount(PANE)
     await pane.press({ key: 'agent-h1-press' }).catch(() => undefined)
     expect(await drawn(pane)).toContain('Medium')
@@ -3925,7 +3925,7 @@ describe('agent panel', () => {
 
   test('the demo map shows the parts touched; a part opens to its files', async ($, on) => {
     await start($, on)
-    await $.command.run({ command: 'effortless', args: 'agents demo' })
+    await $.command.run({ command: 'autoshift', args: 'agents demo' })
     const pane = await $.ui.mount(PANE)
     const text = await drawn(pane)
     expect(text).toContain('Map')
@@ -3947,7 +3947,7 @@ describe('agent panel', () => {
     on('session.root', () => ({ value: '/proj' }) as never)
     await start($, on)
     await $.tool.call({ tool: 'Read', file_path: '/proj/hooks/x.ts' } as never)
-    await $.command.run({ command: 'effortless', args: 'agents' })
+    await $.command.run({ command: 'autoshift', args: 'agents' })
     const pane = await $.ui.mount(PANE)
     const text = await drawn(pane)
     expect(text).toContain('1 part touched')

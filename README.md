@@ -77,7 +77,7 @@ Restart Claude Code to load the mod.
 
 ## Settings
 
-Open the settings with `/effortless settings`. These settings control the judge:
+Open the settings with `/autoshift settings` (the old `/effortless` still works). These settings control the judge:
 
 | Setting | Default | Effect |
 |---|---|---|

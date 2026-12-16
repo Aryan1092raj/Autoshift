@@ -173,17 +173,17 @@ export function demoProgress(arg: string): { progress: Progress | null; cue?: Cu
     return {
       progress: { phase: 'asking', steps: demo(2, true) },
       cue: 'question',
-      text: 'The progress bar is yellow: Claude is asking something (a test). /effortless progress clear removes it.',
+      text: 'The progress bar is yellow: Claude is asking something (a test). /autoshift progress clear removes it.',
     }
   if (arg === 'done')
     return {
       progress: { phase: 'done', steps: demo(5, false) },
       cue: 'done',
-      text: 'The progress bar is green: every step is done (a test). /effortless progress clear removes it.',
+      text: 'The progress bar is green: every step is done (a test). /autoshift progress clear removes it.',
     }
   return {
     progress: { phase: 'working', steps: demo(2, true) },
-    text: 'A demo progress bar is showing, step 3 of 5 (a test). Try /effortless progress plan, progress ask, progress done, progress clear.',
+    text: 'A demo progress bar is showing, step 3 of 5 (a test). Try /autoshift progress plan, progress ask, progress done, progress clear.',
   }
 }
 
@@ -516,7 +516,7 @@ export function drawProgress(p: Progress, d: ProgressDraw) {
   const name = (
     <Box key="progress-name" position="relative" flexShrink={0}>
       <Text color={look.color} bold>
-        ✦ effortless
+        ✦ autoshift
       </Text>
     </Box>
   )

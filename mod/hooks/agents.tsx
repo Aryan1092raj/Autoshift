@@ -395,14 +395,14 @@ function header(d: AgentsDraw, agents: readonly AgentRec[]) {
       backgroundColor={CARD_BG} borderStyle="round" borderColor={CARD_EDGE}>
       {Svg ? (
         <Box key="agents-head-art" position="absolute" top={-1} right={0} bottom={-1}>
-          <Svg source={d.cardArt.source} alt="effortless" width={d.cardArt.width} height={d.cardArt.height} />
+          <Svg source={d.cardArt.source} alt="autoshift" width={d.cardArt.width} height={d.cardArt.height} />
         </Box>
       ) : null}
       <Box position="relative" flexDirection="row" alignItems="center" minWidth={0}>
         <Box position="absolute" top={0} left={0} />
         {Svg ? (
           <Box flexShrink={0} marginRight={1} alignItems="center">
-            <Svg source={MARK_SVG} alt="effortless" width={18} height={18} />
+            <Svg source={MARK_SVG} alt="autoshift" width={18} height={18} />
           </Box>
         ) : <Text color={accent()} bold>✦ </Text>}
         <Text color={color} bold>{moodWord(agents)}</Text>
@@ -565,7 +565,7 @@ export function agentsPane(d: AgentsDraw, agents: readonly AgentRec[]) {
       ) : null}
       {Svg ? (
         <Box key="agents-mark" position="absolute" right={-7} bottom={-4}>
-          <Svg source={CORNER_MARK} alt="effortless" width={230} height={230} />
+          <Svg source={CORNER_MARK} alt="autoshift" width={230} height={230} />
         </Box>
       ) : null}
       <Box position="relative" flexDirection="column" gap={1}>
