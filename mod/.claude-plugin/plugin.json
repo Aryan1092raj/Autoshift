@@ -1,6 +1,6 @@
 {
   "name": "autoshift",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sets the reasoning effort for every prompt with a small model running locally on CPU (autoshift judge), with Haiku as fallback. Fork of HeyCubit/effortless.",
   "types": "./types/index.d.ts",
   "userConfig": {
