@@ -2319,9 +2319,9 @@ async function choose($: EngineInterface, next: Pick | null) {
   // The person's pick set the app themselves: the mod's last /effort no longer holds.
   if (next?.by === 'manual') modEffort = effortToRun = undefined
   if (next) {
-    // Shown on every surface (terminal, desktop, mobile, Remote Control): under the prompt, and in the status line.
+    // Shown on every surface (terminal, desktop, mobile, Remote Control) under the prompt; the terminal's status
+    // line reads `pick` itself (see StatusLine), so no "⚠ autoshift:" notice is pinned.
     if (promptInFlight) tagPrompt(promptInFlight, next)
-    $.ui.status(effortTag(next))
     if (next.by === 'manual') void teach($, next.effort)
   }
   // A change Auto made is shown as "Low → High" for a moment, so the switch is seen.
@@ -4500,6 +4500,14 @@ Saved to ${out}.md and .json` }
   // button that switches Auto off and on. A Button cannot be coloured and the footer draws no outline or tint, so
   // plain Text is what is purple. While the judge decides it says "Deciding…", for a moment after Auto switches the level it says
   // "Low → High", and while Auto is off it says "Off" in the dim colour. Auto is switched with /effortless auto.
+  // The effort in use as the status line's first row, drawn like the person's own status line, with no plugin prefix.
+  on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
+    const p = await read($, pick)
+    if (!p) return next(e)
+    const tag = effortTag(p)
+    return next({ ...e, props: { ...e.props, text: e.props.text ? `${tag}\n${e.props.text}` : tag } })
+  })
+
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     // The dashboard look keeps all of this in the band above the prompt; the app's own footer shows.
     if (e.surface !== 'desktop' || config.layout === 'default') return next(e)

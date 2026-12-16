@@ -220,6 +220,10 @@ describe('learning from your changes', () => {
       const { Text } = h.ui.resolve(e)
       return Text({ children: e.props.text } as never) as never
     })
+    on('ui.render', { component: 'StatusLine' }, (h, e) => {
+      const { Text } = h.ui.resolve(e)
+      return Text({ children: e.props.text } as never) as never
+    })
 
     await $.prompt.submit({ text: 'refactor the auth layer', wait: false, origin: { kind: 'bridge' } as never })
     await step($, 'xhigh')
@@ -237,6 +241,11 @@ describe('learning from your changes', () => {
       props: { text: 'something else', origin: { kind: 'composer' }, isExpanded: true } } as never)
     expect(JSON.stringify(await other.drawn())).not.toContain('effort')
     await other.unmount()
-    expect(status).toContain('◆ effort XHigh · local judge 82%')
+    // The status line's first row, above the person's own line, with no pinned "⚠ autoshift:" notice.
+    const line = await $.ui.mount({ plugin: 'autoshift', surface: 'terminal', component: 'StatusLine',
+      props: { text: 'me@host ~/repo', isManaged: false, isWorking: false, rows: 5 } } as never)
+    expect(JSON.stringify(await line.drawn())).toContain('◆ effort XHigh · local judge 82%\\nme@host ~/repo')
+    await line.unmount()
+    expect(status.filter(Boolean)).toEqual([])
   })
 })
