@@ -96,7 +96,10 @@ class Examples(Dataset):
     def __getitem__(self, i):
         r = self.rows[i]
         first, second = build_text(to_request(r))
-        enc = self.tok(first, second, truncation="only_first", max_length=self.max_length)
+        try:
+            enc = self.tok(first, second, truncation="only_first", max_length=self.max_length)
+        except Exception:  # the message alone exceeds max_length: judge the message, as OnnxJudge.judge does
+            enc = self.tok(second, truncation=True, max_length=self.max_length)
         enc["labels"] = soft_label(r)
         return enc
 
@@ -146,6 +149,14 @@ def fit_temperature(logits, targets, head):
     return best[1]
 
 
+def conformal_cut(logits, targets, head, temperature, alpha=0.1):
+    """Split-conformal threshold on 1 - p(label): levels with p >= 1 - cut hold the label with ~(1 - alpha) coverage."""
+    q = class_probs(logits, head, temperature)
+    s = (1 - q[torch.arange(len(q)), targets.argmax(-1)]).sort().values
+    k = min(len(s) - 1, math.ceil((len(s) + 1) * (1 - alpha)) - 1)
+    return s[k].item()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", nargs="+", required=True, help="labeled JSONL file(s)")
@@ -162,6 +173,7 @@ def main():
     ap.add_argument("--user-weight", type=int, default=3,
                     help="repeat your own corrections (label_source user, e.g. lessons.jsonl) this many times in training")
     ap.add_argument("--lora", action="store_true", help="LoRA on a decoder student (needs peft)")
+    ap.add_argument("--freeze-embeddings", action="store_true", help="don't train the token embeddings (saves VRAM)")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--seed", type=int, default=13)
     ap.add_argument("--fold", type=int, help="cross-validation: use fold N (0-based) of --folds as val")
@@ -174,12 +186,14 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"device: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else " (slow; fine for smoke tests)"))
 
-    rows = [r for p in a.data for r in read_jsonl(p) if r.get("effort") in LEVEL]
+    rows = []
+    for p in a.data:  # split each file on its own, so its test set is the one evaluate.py scores that file on
+        rs = [r for r in read_jsonl(p) if r.get("effort") in LEVEL]
+        for r in rs:  # lessons.jsonl rows carry no id
+            r.setdefault("id", make_id(r["next_message"], r.get("recent_conversation") or "", str(r.get("at", ""))))
+        rows += assign_splits(rs, fold=a.fold, folds=a.folds)
     if a.limit:
         rows = rows[: a.limit]
-    for r in rows:  # lessons.jsonl rows carry no id
-        r.setdefault("id", make_id(r["next_message"], r.get("recent_conversation") or "", str(r.get("at", ""))))
-    rows = assign_splits(rows, fold=a.fold, folds=a.folds)
     split = {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
     mine = [r for r in split["train"] if r.get("label_source") == "user"]
     split["train"] += mine * max(0, a.user_weight - 1)  # only in train, so val/test stay honest
@@ -200,6 +214,8 @@ def main():
         model.encoder = get_peft_model(model.encoder, LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.05,
                                                                  target_modules="all-linear"))
         model.encoder.print_trainable_parameters()
+    if a.freeze_embeddings:  # mmBERT's 256k-token table is most of its weights; its Adam state alone overflows 6 GB
+        model.encoder.get_input_embeddings().weight.requires_grad_(False)
     model.to(device)
 
     mk = lambda rs, shuffle: DataLoader(Examples(rs, tok, a.max_length), batch_size=a.batch, shuffle=shuffle,
@@ -247,14 +263,15 @@ def main():
     model.load_state_dict(torch.load(out / "model.pt", map_location=device))
     logits, targets = predict(model, val_dl, device, a.head)
     temperature = fit_temperature(logits, targets, a.head)
-    final = {"val": metrics(logits, targets, a.head, temperature), "temperature": temperature}
+    qhat = conformal_cut(logits, targets, a.head, temperature)
+    final = {"val": metrics(logits, targets, a.head, temperature), "temperature": temperature, "conformal_qhat": qhat}
     if split["test"]:
         tl, tt = predict(model, mk(split["test"], False), device, a.head)
         final["test"] = metrics(tl, tt, a.head, temperature)
     tok.save_pretrained(out / "tokenizer")
     (out / "train_config.json").write_text(json.dumps({
         "base": a.base, "head": a.head, "pooling": model.pooling, "max_length": a.max_length,
-        "temperature": temperature, "metrics": final, "n": {s: len(v) for s, v in split.items()},
+        "temperature": temperature, "conformal_qhat": qhat, "metrics": final, "n": {s: len(v) for s, v in split.items()},
     }, indent=2))
     print(json.dumps(final, indent=2))
     print(f"saved to {out}; next: python training/export.py {out} {out}/onnx")
