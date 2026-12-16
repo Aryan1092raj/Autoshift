@@ -1,11 +1,11 @@
 """Score convaiinnovations/laya zero-shot on labeled data, with the same metrics as training/evaluate.py.
 
-laya is not installed in the cuda env or .venv; give it its own venv once:
+laya is not a training dependency; give it its own venv once, on top of the python that has torch:
 
-    ~/miniconda3/envs/cuda/bin/python -m venv --system-site-packages /home/aryan-raj/.cache/autoshift-laya-venv
-    /home/aryan-raj/.cache/autoshift-laya-venv/bin/pip install -U laya
+    python -m venv --system-site-packages ~/.cache/autoshift-laya-venv
+    ~/.cache/autoshift-laya-venv/bin/pip install -U laya
 
-    PY=/home/aryan-raj/.cache/autoshift-laya-venv/bin/python
+    PY=~/.cache/autoshift-laya-venv/bin/python
     $PY training/bench_laya.py --limit 20                                     # smoke
     $PY training/bench_laya.py --device cuda --out /tmp/laya-test.jsonl       # full test split
 

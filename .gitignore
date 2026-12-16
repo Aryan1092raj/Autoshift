@@ -5,3 +5,4 @@ runs/
 data/*.jsonl
 *.onnx
 .venv/
+HANDOFF.md

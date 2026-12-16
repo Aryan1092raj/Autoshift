@@ -1,6 +1,6 @@
 """Check how outcome labels are read from a transcript.
 
-    ~/miniconda3/envs/cuda/bin/python -m unittest discover -s training/tests
+    python -m unittest discover -s training/tests
 """
 
 import json
