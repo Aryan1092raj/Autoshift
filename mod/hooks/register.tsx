@@ -751,7 +751,7 @@ export function parseLocalAnswer(text: string, current: Pick | null): { model: M
   if (!effort || !EFFORTS.includes(effort)) return undefined
   const model = current?.model ?? 'sonnet'
   const sure = typeof json.sure === 'number' ? json.sure : (json.effort_probs as Record<string, number> | undefined)?.[effort]
-  if (current && typeof sure === 'number' && sure < 0.5) return { model, effort: current.effort, why: UNSURE, sure }
+  if (current && (json.defer === true || (typeof sure === 'number' && sure < 0.5))) return { model, effort: current.effort, why: UNSURE, sure }
   if (typeof sure !== 'number') return { model, effort, why: '' }
   return { model, effort, why: `${Math.round(sure * 100)}% sure`, sure }
 }

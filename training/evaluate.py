@@ -35,7 +35,7 @@ def main():
         raise SystemExit("no rows")
 
     conf = [[0] * len(EFFORTS) for _ in EFFORTS]
-    times, exact, within1, under1, under2, unsure = [], 0, 0, 0, 0, 0
+    times, exact, within1, under1, under2, unsure, defer = [], 0, 0, 0, 0, 0, 0
     for r in rows:
         t = time.perf_counter()
         v = backend.judge(to_request(r))
@@ -47,9 +47,10 @@ def main():
         under1 += p < y
         under2 += p <= y - 2
         unsure += v["sure"] < a.unsure
+        defer += bool(v.get("defer"))
     n = len(rows)
     times.sort()
-    print(f"exact {exact / n:.3f}  within1 {within1 / n:.3f}  under {under1 / n:.3f}  under2+ {under2 / n:.3f}  unsure {unsure / n:.3f}")
+    print(f"exact {exact / n:.3f}  within1 {within1 / n:.3f}  under {under1 / n:.3f}  under2+ {under2 / n:.3f}  unsure {unsure / n:.3f}  defer {defer / n:.3f}")
     print(f"latency mean {statistics.mean(times):.2f} ms  p95 {times[int(n * 0.95) - 1] if n >= 20 else times[-1]:.2f} ms")
     print("confusion (rows = label, cols = predicted):")
     print("        " + " ".join(f"{e:>6}" for e in EFFORTS))

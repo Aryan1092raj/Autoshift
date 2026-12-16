@@ -80,10 +80,20 @@ class OnnxJudge:
             feeds["token_type_ids"] = np.asarray([enc.type_ids], dtype=np.int64)
         logits = self.session.run(None, feeds)[0][0].tolist()
         probs = ordinal_probs(logits, self.temperature) if self.head == "ordinal" else softmax_probs(logits, self.temperature)
-        effort = EFFORTS[max(range(len(EFFORTS)), key=lambda i: probs[i])]
-        return {
-            "effort": effort,
+        best = max(range(len(EFFORTS)), key=lambda i: probs[i])
+        out = {
+            "effort": EFFORTS[best],
             "effort_probs": {e: round(p, 4) for e, p in zip(EFFORTS, probs)},
-            "sure": round(max(probs), 4),
+            "sure": round(probs[best], 4),
             "why": f"model {self.version}",
         }
+        qhat = self.meta.get("conformal_qhat")
+        if qhat is not None:
+            out.update(conformal(probs, float(qhat)))
+        return out
+
+
+def conformal(probs: list[float], qhat: float) -> dict:
+    """The conformal set (levels with p >= 1 - qhat, never empty). Defer when it spans levels that are not adjacent."""
+    keep = [i for i, p in enumerate(probs) if p >= 1 - qhat] or [max(range(len(probs)), key=lambda i: probs[i])]
+    return {"set": [EFFORTS[i] for i in keep], "defer": max(keep) - min(keep) > 1}

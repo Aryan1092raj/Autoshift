@@ -7,7 +7,7 @@ import urllib.request
 from autoshift_judge import heuristic
 from autoshift_judge.features import EFFORTS, JudgeRequest, build_text, context_tail
 from autoshift_judge.cli import DEFAULT_MODEL_DIR
-from autoshift_judge.onnx_backend import OnnxJudge, ordinal_probs, softmax_probs
+from autoshift_judge.onnx_backend import OnnxJudge, conformal, ordinal_probs, softmax_probs
 from autoshift_judge.server import serve
 
 
@@ -126,6 +126,17 @@ class Server(unittest.TestCase):
     def test_refuses_public_bind_without_token(self):
         with self.assertRaises(SystemExit):
             serve("0.0.0.0", 0, model_dir=None)
+
+
+class Conformal(unittest.TestCase):
+    def test_adjacent_set_does_not_defer(self):
+        self.assertEqual(conformal([0.1, 0.5, 0.35, 0.03, 0.02], 0.7), {"set": ["medium", "high"], "defer": False})
+
+    def test_split_set_defers(self):
+        self.assertEqual(conformal([0.45, 0.05, 0.45, 0.03, 0.02], 0.6)["defer"], True)
+
+    def test_set_never_empty(self):
+        self.assertEqual(conformal([0.1, 0.2, 0.4, 0.2, 0.1], 0.1), {"set": ["high"], "defer": False})
 
 
 if __name__ == "__main__":

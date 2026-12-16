@@ -140,6 +140,7 @@ describe('local judge: parsing and settings', () => {
     const current = { model: 'opus' as const, effort: 'medium' as const, why: '', by: 'local' as const }
     expect(parseLocalAnswer(localReply('high', 0.8), current)).toEqual({ model: 'opus', effort: 'high', why: '80% sure', sure: 0.8 })
     expect(parseLocalAnswer(localReply('max', 0.4), current)).toMatchObject({ effort: 'medium', why: 'unsure, keeping' })
+    expect(parseLocalAnswer(JSON.stringify({ effort: 'high', sure: 0.7, defer: true }), current)).toMatchObject({ effort: 'medium', why: 'unsure, keeping' })
     expect(parseLocalAnswer(JSON.stringify({ effort: 'low' }), null)).toEqual({ model: 'sonnet', effort: 'low', why: '' })
     expect(parseLocalAnswer('{"effort":"huge"}', null)).toBeUndefined()
     expect(parseLocalAnswer('not json', null)).toBeUndefined()

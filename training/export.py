@@ -96,6 +96,7 @@ def main():
     (out / "judge.json").write_text(json.dumps({
         "head": cfg["head"], "max_length": cfg["max_length"], "temperature": cfg["temperature"],
         "version": version, "base": cfg["base"], "metrics": cfg.get("metrics"),
+        "conformal_qhat": cfg.get("conformal_qhat"),
     }, indent=2))
     shutil.copy(run / "train_config.json", out / "train_config.json")
     size = final.stat().st_size / 1e6

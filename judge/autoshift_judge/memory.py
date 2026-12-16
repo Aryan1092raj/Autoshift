@@ -150,6 +150,7 @@ class Memory:
         snippet = near[0][1]["next_message"].strip().replace("\n", " ")
         snippet = snippet if len(snippet) <= 40 else snippet[:39] + "…"
         out = dict(verdict)
+        out.pop("defer", None)  # your own past pick settles it
         out.update(effort=effort, effort_probs=mixed, sure=mixed[effort],
                    why=f"like your pick on “{snippet}”", learned={"lessons": len(near), "similarity": round(top, 3)})
         return out
