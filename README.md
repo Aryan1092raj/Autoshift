@@ -6,7 +6,7 @@ It is a fork of [effortless](https://github.com/HeyCubit/effortless), which asks
 
 ## Results
 
-The judge is mmBERT-small (int8 ONNX, 135 MB), distilled from mmBERT-base. On held-out test sets:
+The judge is [mmBERT-small](https://huggingface.co/aryanraj1092/autoshift-judge-mmbert-small) (int8 ONNX, 135 MB), distilled from mmBERT-base and trained on teacher and outcome labels. On held-out test sets:
 
 | Measure | Local judge | Rules judge |
 |---|---|---|
