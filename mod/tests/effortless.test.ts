@@ -258,7 +258,7 @@ describe('auto', () => {
   })
 
   test('with the jev judge picked, the TypeSafe key is read from ~/.config/jev/.env when the environment has none', { options: { judge: 'jev' } } as never, async ($, on) => {
-    engine(on, { USERPROFILE: 'C:/Users/x' })
+    engine(on, { USERPROFILE: '/Users/x' })
     mock.clock(on)
     const asked = judgeSays(on, '{"model":"haiku","effort":"low","why":"x"}')
     const read: string[] = []
@@ -272,7 +272,7 @@ describe('auto', () => {
       return { value: { status: 200, ok: true, headers: {}, text: jevReply('high') } }
     })
     await $.prompt.submit({ text: 'hard task', wait: false, origin: { kind: 'composer' } })
-    expect(read.map(path => path.replaceAll('\\', '/'))).toEqual(['C:/Users/x/.config/jev/.env'])
+    expect(read.map(path => path.replaceAll('\\', '/'))).toEqual(['/Users/x/.config/jev/.env'])
     expect(auth).toEqual(['Bearer from-file'])
     expect(asked.length).toBe(0)
   })
@@ -693,7 +693,7 @@ describe('footer text', () => {
 
   test('nothing is drawn above the prompt on desktop', async ($, on) => {
     engine(on)
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 
   test('a model suggestion still asks above the prompt on desktop', async ($, on) => {
@@ -932,7 +932,7 @@ describe('cache countdown', () => {
     await guide.press({ key: 'setup-haiku' })
     await guide.press({ key: 'setup-close' })
     await guide.unmount()
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     await mocked.advance(2 * 60_000)
     const band = await $.ui.mount(DESK_BAND)
     expect(await band.find({ key: 'cold-compact' })).toBeDefined()
@@ -1463,11 +1463,11 @@ describe('setup guide', () => {
       { key: 'autoshift.appearance', value: 'light' },
     ])
     await band.unmount()
-    await expect($.ui.mount(DESK)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
 
     // A new session: the guide stays closed; /effortless setup opens it again.
     await $.session.start({ cwd: '.', surface: 'desktop', isInteractive: true } as never)
-    await expect($.ui.mount(DESK)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     await $.command.run({ command: 'autoshift', args: 'setup' })
     const again = await $.ui.mount(DESK)
     expect(await again.find({ key: 'setup-jev' })).toBeDefined()
@@ -1525,7 +1525,7 @@ describe('setup guide', () => {
     expect(await drawn(band)).toContain('2/4')
     await band.press({ key: 'setup-close' })
     await band.unmount()
-    await expect($.ui.mount(DESK)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 })
 
@@ -1780,7 +1780,7 @@ describe('cold band', () => {
     expect(await drawn(band)).toContain('class=\\"f\\"')
     await band.press({ key: 'cold-hide' })
     await band.unmount()
-    await expect($.ui.mount(DESK)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 })
 
@@ -2198,7 +2198,7 @@ describe('swamp band and setup entry', () => {
     expect(await band.find({ key: 'swamp-handoff' })).toBeDefined()
     await band.press({ key: 'swamp-close' })
     await band.unmount()
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     tokens = 240_000
     await mocked.advance(16_000)
     const again = await $.ui.mount(DESK_BAND)
@@ -2354,7 +2354,7 @@ describe('swamp band and setup entry', () => {
     const guide = await $.ui.mount(DESK_BAND)
     await guide.press({ key: 'setup-close' })
     await guide.unmount()
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     const footer = await $.ui.mount(FOOTER)
     expect(await footer.find({ key: 'setup' })).toBeDefined()
     await footer.press({ key: 'setup' })
@@ -2434,7 +2434,7 @@ describe('running hot and judge down', () => {
     await band.unmount()
     status = 200
     await $.prompt.submit({ text: 'now write tests for the queue module', wait: false, origin: { kind: 'composer' } })
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 })
 
@@ -2490,14 +2490,14 @@ describe('settings panel', () => {
   })
 
   test('Open settings opens the panel; the slider, range and key are saved from it', async ($, on) => {
-    engine(on, { USERPROFILE: 'C:/Users/x' })
+    engine(on, { USERPROFILE: '/Users/x' })
     const mocked = mock.clock(on)
     const set: { key: string; value: unknown }[] = []
     on('config.set', (_$, e) => {
       set.push({ key: e.key, value: e.value })
       return { value: e.value } as never
     })
-    const files: Record<string, string> = { 'C:/Users/x/.config/jev/.env': 'OTHER=1\n' }
+    const files: Record<string, string> = { '/Users/x/.config/jev/.env': 'OTHER=1\n' }
     const at = (path: string) => path.split('\\').join('/')
     on('fs.read', (_$, e) => ({ value: files[at(e.path)] ?? '' }) as never)
     on('fs.write', (_$, e) => {
@@ -2566,14 +2566,14 @@ describe('settings panel', () => {
     expect(set).toContainEqual({ key: 'autoshift.modelAuto', value: 'on' })
     expect(set).toContainEqual({ key: 'autoshift.helpers', value: 'on' })
     expect(said.join(' | ')).toContain('key saved')
-    expect(files['C:/Users/x/.config/jev/.env']).toBe('OTHER=1\nTYPESAFE_API_KEY=tk-new\n')
+    expect(files['/Users/x/.config/jev/.env']).toBe('OTHER=1\nTYPESAFE_API_KEY=tk-new\n')
     await panel.unmount()
     // A plain card says it was saved, then goes.
     const saved = await $.ui.mount(DESK_BAND)
     expect(await drawn(saved)).toContain('Settings saved')
     await saved.unmount()
     await mocked.advance(3000)
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 })
 
@@ -2594,7 +2594,7 @@ describe('switching parts off', () => {
     await guide.unmount()
     await mocked.advance(16_000)
     // Nothing above the prompt: the swamp band was the only thing to draw.
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     const footer = await $.ui.mount(FOOTER)
     expect(await footer.find({ key: 'handoff' })).toBeUndefined()
     await footer.unmount()
@@ -3100,7 +3100,7 @@ describe('dashboard', () => {
     await rows.press({ key: 'e-low' })
     await rows.unmount()
     const band = await $.ui.mount(DESK_BAND)
-    expect(await drawn(band)).toContain('"color":"#d4d4d8","bold":true},"children":["Off"]')
+    expect(await drawn(band)).toContain('"color":"#d4d4d8","bold":true,"weight":"semibold"},"children":["Off"]')
     await band.unmount()
   })
 
@@ -3130,7 +3130,7 @@ describe('dashboard', () => {
     await band.press({ key: 'compact-to-handoff' })
     expect(await drawn(band)).toContain('⇥ Handoff')
     await band.unmount()
-    await expect($.ui.mount(FOOTER)).rejects.toThrow()
+    expect(await (await $.ui.mount(FOOTER)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 
   test('Handoff button set to always: Handoff from the start, calm, no glow, with Compact beside it', { options: { layout: 'default', handoffButton: 'always' } } as never, async ($, on) => {
@@ -3277,7 +3277,7 @@ describe('dashboard', () => {
     mock.clock(on)
     await start($, on)
     await closeSetup($, DESK_BAND)
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     const footer = await $.ui.mount(FOOTER)
     expect(await footer.find({ key: 'auto' })).toBeDefined()
     await footer.unmount()
@@ -3316,7 +3316,7 @@ describe('a chat opened again', () => {
     await start($, on)
     await closeSetup($)
     await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: 7200, prompt_cache_likely_expired: true } as never)
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
   })
 
   test('ten minutes after: the countdown goes on from where it was, no cold band', async ($, on) => {
@@ -3325,7 +3325,7 @@ describe('a chat opened again', () => {
     await start($, on)
     await closeSetup($)
     await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: 600, prompt_cache_likely_expired: false } as never)
-    await expect($.ui.mount(DESK_BAND)).rejects.toThrow()
+    expect(await (await $.ui.mount(DESK_BAND)).drawn()).toEqual({ type: 'engine', ref: expect.any(Number) })
     const footer = await $.ui.mount(FOOTER)
     expect(await drawn(footer)).toMatch(/"(49|50)m"/)
     await footer.unmount()
