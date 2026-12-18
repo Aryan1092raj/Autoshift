@@ -2,7 +2,7 @@
 #   pip install torch --index-url https://download.pytorch.org/whl/cu128
 # then: pip install -r training/requirements.txt
 transformers>=4.48
-tokenizers>=0.20
+tokenizers>=0.20,<1
 numpy
 onnx
 onnxscript
