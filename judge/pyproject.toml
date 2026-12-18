@@ -13,7 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # The trained model. Without these the rules judge answers.
-onnx = ["onnxruntime>=1.17", "tokenizers>=0.15", "numpy>=1.24"]
+onnx = ["onnxruntime>=1.17", "tokenizers>=0.15,<1", "numpy>=1.24"]
 
 [project.scripts]
 autoshift-judge = "autoshift_judge.cli:main"
