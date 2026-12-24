@@ -51,6 +51,16 @@ Then, in Claude Code:
 
 Settings: `/autoshift settings`. To delete what the judge learned: `autoshift-judge memory clear`.
 
+## Skill version
+
+`skill/autoshift/` is a standalone skill for agents that cannot run the mod. It recommends an effort level for a task or for each step of a plan, using the rules judge only, and you set the level yourself. To package it:
+
+```bash
+(cd skill/autoshift && zip -X ~/autoshift-skill.zip SKILL.md references/levels.md scripts/pick_effort.py)
+```
+
+Its rules are a copy of `judge/autoshift_judge/heuristic.py`; `judge/tests/test_skill.py` fails when the two differ.
+
 ## Train a model
 
 Needs a CUDA GPU (6 GB is enough) and Python 3.11+ with a CUDA build of PyTorch, then `pip install -r training/requirements.txt`. Run from the repo root:
