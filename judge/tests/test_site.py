@@ -1,41 +1,30 @@
-"""The website's demo judge must match the rules judge it copies."""
+"""The website's recorded example answers must match what the trained model says."""
 
-import json
-import shutil
-import subprocess
+import re
 import unittest
+from html import unescape
 from pathlib import Path
 
-from autoshift_judge import heuristic
+from autoshift_judge.cli import DEFAULT_MODEL_DIR
 from autoshift_judge.features import JudgeRequest
+from autoshift_judge.onnx_backend import OnnxJudge
 
-APP = Path(__file__).resolve().parents[2] / "docs/app.js"
-PROMPTS = [
-    "what does git rebase -i do?",
-    "thanks!",
-    "go",
-    "make it better",
-    "clean this up",
-    "use max effort on this",
-    "don't use max effort, just rename it",
-    "fix the flaky test and explain the root cause",
-    "refactor the whole repo",
-    "rewrite the parser\n- one\n- two\n- three",
-    "please look at the thing we talked about " * 6,
-    "please look at the thing we talked about " * 20,
-]
+PAGE = Path(__file__).resolve().parents[2] / "docs/index.html"
+PICK = re.compile(r'<button type="button" data-gear="(\w+)" data-sure="(\d+)"><span>(.*?)</span>')
 
 
-@unittest.skipUnless(shutil.which("node"), "node is not installed")
+@unittest.skipUnless((DEFAULT_MODEL_DIR / "model.onnx").exists(), "no installed model")
 class SiteTest(unittest.TestCase):
-    def test_demo_matches_the_rules_judge(self):
-        script = f"const {{ judge }} = require({json.dumps(str(APP))}); console.log(JSON.stringify({json.dumps(PROMPTS)}.map(judge)))"
-        out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
-        for prompt, got in zip(PROMPTS, json.loads(out), strict=True):
-            want = heuristic.judge(JudgeRequest(next_message=prompt, current_effort="medium"))
-            with self.subTest(prompt[:60]):
-                self.assertEqual(got["effort"], want["effort"])
-                self.assertAlmostEqual(got["sure"], want["sure"], places=3)
+    def test_examples_match_the_trained_model(self):
+        picks = PICK.findall(PAGE.read_text())
+        self.assertEqual({gear for gear, _, _ in picks}, {"low", "medium", "high", "xhigh", "max", "haiku"})
+        model = OnnxJudge(DEFAULT_MODEL_DIR)
+        for gear, sure, prompt in picks:
+            verdict = model.judge(JudgeRequest(next_message=unescape(prompt)))
+            with self.subTest(prompt):
+                self.assertEqual(gear, "haiku" if verdict["sure"] < 0.5 else verdict["effort"])
+                # The int8 model's probabilities move by a few points between onnxruntime versions.
+                self.assertAlmostEqual(int(sure), verdict["sure"] * 100, delta=10)
 
 
 if __name__ == "__main__":

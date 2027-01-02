@@ -22,7 +22,7 @@ uv run --no-project python -m unittest discover -s training/tests
 
 The tests that need the trained model are skipped until you run `autoshift-judge setup`. If you change `mod/`, also run `claude plugin test .` in that folder.
 
-The rules in `judge/autoshift_judge/heuristic.py` are copied in `skill/autoshift/scripts/pick_effort.py` and `docs/app.js`. Tests fail when a copy differs, so change all three together.
+The rules in `judge/autoshift_judge/heuristic.py` are copied in `skill/autoshift/scripts/pick_effort.py`. A test fails when the two differ, so change both together. The website's example answers come from the trained model and a test checks them when the model is installed.
 
 To see the website, run `python3 -m http.server -d docs` and open `http://localhost:8000`.
 
