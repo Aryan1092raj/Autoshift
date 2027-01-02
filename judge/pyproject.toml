@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "autoshift-judge"
 version = "0.1.0"
 description = "Local CPU effort classifier for the autoshift Claude Code mod"
-readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = []
@@ -20,3 +19,6 @@ autoshift-judge = "autoshift_judge.cli:main"
 
 [tool.setuptools]
 packages = ["autoshift_judge"]
+
+[tool.setuptools.package-data]
+autoshift_judge = ["autoshift-judge.service"]

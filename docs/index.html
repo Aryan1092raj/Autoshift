@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoshift: automatic reasoning effort for Claude Code</title>
+<meta name="description" content="Autoshift reads each Claude Code prompt on your CPU and sets the reasoning effort, from low to max, before Claude answers.">
+<meta name="theme-color" content="#0a0a09">
+<meta property="og:title" content="Autoshift: hands off the gearstick">
+<meta property="og:description" content="A small local model picks the reasoning effort for every Claude Code prompt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aryan1092raj.github.io/Autoshift/">
+<meta property="og:image" content="https://aryan1092raj.github.io/Autoshift/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5v14M12 5v14M19 5v7M5 12h14" /><circle cx="19" cy="5" r="3" /></svg>
+    Autoshift
+  </a>
+  <nav aria-label="Main">
+    <a href="#install">Install</a>
+    <a href="https://github.com/Aryan1092raj/Autoshift">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="pitch">
+      <h1>Hands off the gearstick.</h1>
+      <p>Autoshift reads each Claude Code prompt on your own CPU and sets the reasoning effort, from low to max, before Claude answers.</p>
+      <a class="button" href="#install">Install Autoshift</a>
+    </div>
+
+    <svg class="gate" id="gate" data-gear="neutral" viewBox="0 0 520 580" role="img" aria-label="A six-position gear gate. The knob has a face and moves to the effort level picked for the prompt.">
+      <defs>
+        <radialGradient id="ball" cx="36%" cy="28%" r="78%">
+          <stop offset="0" stop-color="#fffaf0" /><stop offset=".5" stop-color="#e9e1d1" /><stop offset="1" stop-color="#9b9180" />
+        </radialGradient>
+        <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2a2927" /><stop offset=".5" stop-color="#171615" /><stop offset="1" stop-color="#232220" />
+        </linearGradient>
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12" /></filter>
+        <clipPath id="eyes"><ellipse cx="-23" cy="-8" rx="17" ry="21" /><ellipse cx="23" cy="-8" rx="17" ry="21" /></clipPath>
+      </defs>
+      <rect x="20" y="20" width="480" height="540" rx="56" fill="url(#plate)" stroke="#45423d" stroke-width="1.5" />
+      <g fill="#0a0a09" stroke="#5a564f" stroke-width="1.5">
+        <circle cx="58" cy="58" r="8" /><circle cx="462" cy="58" r="8" /><circle cx="58" cy="522" r="8" /><circle cx="462" cy="522" r="8" />
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M130 180V400M260 180V400M390 180V400M130 290H390" stroke="#57534c" stroke-width="40" />
+        <path d="M130 180V400M260 180V400M390 180V400M130 290H390" stroke="#050505" stroke-width="36" />
+      </g>
+      <g class="labels" text-anchor="middle">
+        <text x="130" y="94" data-for="low">low</text>
+        <text x="260" y="94" data-for="high">high</text>
+        <text x="390" y="94" data-for="max">max</text>
+        <text x="130" y="510" data-for="medium">medium</text>
+        <text x="260" y="510" data-for="xhigh">xhigh</text>
+        <text x="390" y="510" data-for="haiku">ask Haiku</text>
+      </g>
+      <g id="knob">
+        <ellipse cx="10" cy="26" rx="62" ry="58" fill="#000" opacity=".75" filter="url(#soft)" />
+        <circle r="64" fill="url(#ball)" />
+        <circle r="63" fill="none" stroke="#fff" stroke-opacity=".35" />
+        <g class="face">
+          <g clip-path="url(#eyes)">
+            <rect x="-45" y="-32" width="90" height="48" fill="#fffdf8" />
+            <g class="pupils" fill="#12110f"><circle cx="-23" cy="-6" r="9" /><circle cx="23" cy="-6" r="9" /></g>
+            <rect class="lid" x="-45" y="-76" width="90" height="48" fill="#cfc5b2" />
+          </g>
+          <g fill="none" stroke="#12110f" stroke-width="2.5"><ellipse cx="-23" cy="-8" rx="17" ry="21" /><ellipse cx="23" cy="-8" rx="17" ry="21" /></g>
+          <g class="brows" fill="none" stroke="#12110f" stroke-width="5" stroke-linecap="round"><path class="brow-l" d="M-39 -38Q-24 -46 -10 -39" /><path class="brow-r" d="M10 -39Q24 -46 39 -38" /></g>
+          <g class="mouths" fill="none" stroke="#12110f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path class="m-rest" d="M-10 33H10" />
+            <path class="m-smile" d="M-16 29Q0 42 16 29" />
+            <path class="m-firm" d="M-15 34Q0 29 15 34" />
+            <path class="m-grit" d="M-19 27H19V41H-19ZM-6.500 27V41M6.500 27V41" stroke-width="3.500" fill="#fffdf8" />
+            <path class="m-unsure" d="M-15 35Q-7 27 0 33T15 31" />
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="try">
+      <form id="try">
+        <label for="prompt">Type a prompt and watch it shift</label>
+        <div class="row">
+          <input id="prompt" name="prompt" type="text" autocomplete="off" maxlength="2000" required placeholder="fix the failing test in tests/test_auth.py">
+          <button class="button" type="submit">Shift</button>
+        </div>
+      </form>
+      <div class="examples" role="group" aria-label="Example prompts">
+        <button type="button" data-gear="low" data-sure="81">rename getUser to fetchUser in src/api.ts</button>
+        <button type="button" data-gear="medium" data-sure="63">fix the failing test in tests/test_auth.py</button>
+        <button type="button" data-gear="xhigh" data-sure="64">there is an intermittent deadlock in the worker pool under load, find the root cause</button>
+        <button type="button" data-gear="haiku" data-sure="46">clean this up</button>
+      </div>
+      <p id="verdict" aria-live="polite">Examples show answers recorded from the trained model. Typed prompts use the simpler rules judge, here in your browser.</p>
+    </div>
+  </section>
+
+  <section class="session">
+    <div>
+      <h2>One session needs more than one gear.</h2>
+      <p>A rename and a deadlock don't need the same amount of thinking. These are the trained model's own picks for eight prompts.</p>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Effort picked for each prompt">
+      <table class="picks">
+        <thead><tr><th scope="col">Prompt</th><th scope="col">low</th><th scope="col">medium</th><th scope="col">high</th><th scope="col">xhigh</th></tr></thead>
+        <tbody id="picks"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="unsure">
+    <h2>It knows when it doesn't know.</h2>
+    <div class="prose">
+      <p>“Clean this up” could mean one file or the whole repo. When the local model is unsure, it hands that prompt to Claude Haiku. In our tests that was 11% of prompts on one set and 15.5% on the other.</p>
+      <p>If you change a level it picked, it remembers your choice and uses it for similar prompts. Those lessons stay in a file on your machine, and <code>autoshift-judge memory clear</code> deletes them.</p>
+    </div>
+  </section>
+
+  <section class="numbers">
+    <div>
+      <h2>The numbers, including the weak ones.</h2>
+      <p>“Teacher” labels come from larger language models. “Outcome” labels come from what each prompt really took in the author's own chats.</p>
+      <p>We haven't measured how many tokens Autoshift saves yet. That benchmark is the next big job.</p>
+    </div>
+    <table>
+      <caption class="sr">Local judge results on held-out test sets</caption>
+      <thead><tr><th scope="col">Held-out tests</th><th scope="col">Local model</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Within one level of the teacher</th><td>95.8%</td></tr>
+        <tr><th scope="row">Exact match with the teacher</th><td>72.6%</td></tr>
+        <tr><th scope="row">Within one level of the outcome</th><td>80.6%</td></tr>
+        <tr><th scope="row">Exact match with the outcome</th><td>35.4%</td></tr>
+        <tr><th scope="row">Time per prompt, p95, one CPU thread</th><td>17 ms</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="install" id="install">
+    <h2>Install it with one paste.</h2>
+    <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and Claude Code, on Linux with systemd or on macOS 14 or later with Apple silicon. The model is a 176 MB download, and setup keeps it running in the background.</p>
+    <div class="code">
+      <pre tabindex="0" aria-label="Install commands"><code id="command">uv tool install --python 3.13 "autoshift-judge[onnx] @ git+https://github.com/Aryan1092raj/Autoshift#subdirectory=judge" &amp;&amp;
+autoshift-judge setup &amp;&amp;
+claude plugin marketplace add Aryan1092raj/Autoshift &amp;&amp;
+claude plugin install autoshift@autoshift</code></pre>
+      <button class="button" type="button" id="copy">Copy commands</button>
+    </div>
+    <p>Then restart Claude Code. To check the judge, run <code>autoshift-judge doctor</code>.</p>
+  </section>
+
+  <section class="help">
+    <h2>Help build it.</h2>
+    <div class="prose">
+      <p>Three jobs matter most: measure the tokens saved against a fixed effort level, run the judge as a service on Windows, and support a second coding agent.</p>
+      <p><a href="https://github.com/Aryan1092raj/Autoshift/blob/main/CONTRIBUTING.md">Read the contributor guide</a> or <a href="https://github.com/Aryan1092raj/Autoshift/issues">open an issue</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>MIT licensed. The Claude Code mod is a fork of <a href="https://github.com/HeyCubit/effortless">effortless</a> by HeyCubit.</p>
+  <p>Not affiliated with Anthropic.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

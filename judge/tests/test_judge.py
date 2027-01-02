@@ -3,6 +3,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 
 from autoshift_judge import heuristic
 from autoshift_judge.features import EFFORTS, JudgeRequest, build_text, context_tail
@@ -122,6 +123,10 @@ class Server(unittest.TestCase):
     def test_health(self):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/health", timeout=2) as r:
             self.assertEqual(json.loads(r.read())["backend"], "rules")
+
+    def test_starts_without_a_hostname_lookup(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("looked up the host name")):
+            serve("127.0.0.1", 0, model_dir=None, learn=False).server_close()
 
     def test_refuses_public_bind_without_token(self):
         with self.assertRaises(SystemExit):
