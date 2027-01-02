@@ -35,10 +35,10 @@ When you change a level the judge picked, it keeps your choice in `~/.local/shar
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Claude Code, on Linux with systemd or on macOS. Paste this into a terminal, then restart Claude Code:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Claude Code, on Linux with systemd or on macOS 14 or later with Apple silicon. Paste this into a terminal, then restart Claude Code:
 
 ```bash
-uv tool install "autoshift-judge[onnx] @ git+https://github.com/Aryan1092raj/Autoshift#subdirectory=judge" &&
+uv tool install --python 3.13 "autoshift-judge[onnx] @ git+https://github.com/Aryan1092raj/Autoshift#subdirectory=judge" &&
 autoshift-judge setup &&
 claude plugin marketplace add Aryan1092raj/Autoshift &&
 claude plugin install autoshift@autoshift

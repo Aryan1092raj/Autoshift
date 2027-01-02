@@ -48,7 +48,7 @@ jobs:
         run: |
           sudo loginctl enable-linger "$USER"
           echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
-      - run: uv tool install "./judge[onnx]"
+      - run: uv tool install --python 3.13 "./judge[onnx]"
       - run: autoshift-judge setup
       - run: autoshift-judge doctor
       - name: Setup again keeps working
