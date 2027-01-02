@@ -1,4 +1,4 @@
-"""autoshift-judge command line: serve | judge | bench | doctor | install-model."""
+"""autoshift-judge command line: setup | serve | judge | bench | doctor | install-model."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from pathlib import Path
 from . import __version__
 from .features import JudgeRequest
 from .server import Backend, serve
+from .setup import install_model, setup
 
 DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "autoshift"
 DEFAULT_MODEL_DIR = Path(os.environ.get("AUTOSHIFT_MODEL", DATA_DIR / "model"))
@@ -115,7 +116,7 @@ def cmd_doctor(a):
             print(f"  [ok]   server: {r.read().decode()}")
     except Exception as e:
         ok = False
-        print(f"  [down] server at {url}: {e}  (start: autoshift-judge serve, or systemctl --user start autoshift-judge)")
+        print(f"  [down] server at {url}: {e}  (start: autoshift-judge setup)")
     return 0 if ok else 1
 
 
@@ -125,14 +126,12 @@ def cmd_install_model(a):
     if missing:
         raise SystemExit(f"{src} lacks {', '.join(missing)} (write it with training/export.py)")
     dst = Path(a.model_dir)
-    if dst.exists():
-        backup = dst.with_name(dst.name + ".prev")
-        shutil.rmtree(backup, ignore_errors=True)
-        dst.rename(backup)
-        print(f"previous model kept in {backup}")
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(src, dst)
-    print(f"installed {src} -> {dst}; restart the server: systemctl --user restart autoshift-judge")
+    install_model(src, dst)
+    print(f"installed {src} -> {dst}; restart the server to use it")
+
+
+def cmd_setup(a):
+    setup(DEFAULT_MODEL_DIR)
 
 
 def main(argv=None):
@@ -147,6 +146,9 @@ def main(argv=None):
         if server:
             sp.add_argument("--host", default="127.0.0.1")
             sp.add_argument("--port", type=int, default=8765)
+
+    u = sub.add_parser("setup", help="download the model and run the judge in the background")
+    u.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser("serve", help="run the HTTP server")
     common(s, server=True)
