@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, fixes and measurements are all welcome. For a large change, open an issue first so we can agree on the approach.
+Bug reports, fixes and measurements are all welcome. For a large change, open an issue first so we can agree on the approach. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Layout
 
@@ -25,6 +25,15 @@ The tests that need the trained model are skipped until you run `autoshift-judge
 The rules in `judge/autoshift_judge/heuristic.py` are copied in `skill/autoshift/scripts/pick_effort.py` and `docs/app.js`. Tests fail when a copy differs, so change all three together.
 
 To see the website, run `python3 -m http.server -d docs` and open `http://localhost:8000`.
+
+## Send a pull request
+
+1. Fork the repo and create a branch from `main`.
+2. Make one change per pull request, and add a test when behavior changes.
+3. Run the tests above. CI runs the judge tests on Linux and macOS, and the training tests on Linux.
+4. In the description, say what was wrong, what changed and how you checked it.
+
+Contributions are released under the [MIT license](LICENSE).
 
 ## Where help matters most
 
