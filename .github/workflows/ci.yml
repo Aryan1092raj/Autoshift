@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e "./judge[onnx]"
+      - run: python -m unittest discover -s tests
+        working-directory: judge
+
+  training:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ./judge anthropic
+      - run: python -m unittest discover -s training/tests
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - if: runner.os == 'Linux'
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - run: uv tool install "./judge[onnx]"
+      - run: autoshift-judge setup
+      - run: autoshift-judge doctor
+      - name: Setup again keeps working
+        run: autoshift-judge setup
+      - run: |
+          curl -fsS http://127.0.0.1:8765/v1/judge -H 'Content-Type: application/json' \
+            -d '{"next_message": "rename getUser to fetchUser in src/api.ts"}' | tee verdict.json
+          python3 -c 'import json; assert json.load(open("verdict.json"))["effort"] == "low"'

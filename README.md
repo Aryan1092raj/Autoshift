@@ -1,5 +1,11 @@
 # autoshift
 
+[![CI](https://github.com/Aryan1092raj/Autoshift/actions/workflows/ci.yml/badge.svg)](https://github.com/Aryan1092raj/Autoshift/actions/workflows/ci.yml)
+
+[![A gear knob with a face sits in the high slot of a gate marked with effort levels](docs/og.png)](https://aryan1092raj.github.io/Autoshift/)
+
+**[Try it in your browser](https://aryan1092raj.github.io/Autoshift/)**
+
 Autoshift is a Claude Code mod that sets the reasoning effort for each prompt. A small model reads the prompt on your CPU, picks a level from `low` to `max`, and the mod sets `/effort` before Claude answers. When the model is unsure, Haiku decides.
 
 It is a fork of [effortless](https://github.com/HeyCubit/effortless), which asks a cloud judge instead.
@@ -29,25 +35,18 @@ When you change a level the judge picked, it keeps your choice in `~/.local/shar
 
 ## Install
 
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Claude Code, on Linux with systemd or on macOS. Paste this into a terminal, then restart Claude Code:
+
 ```bash
-git clone https://github.com/Aryan1092raj/Autoshift.git autoshift && cd autoshift
-uv tool install "./judge[onnx]"
-hf download aryanraj1092/autoshift-judge-mmbert-small --local-dir runs/final/onnx
-autoshift-judge install-model runs/final/onnx
-
-mkdir -p ~/.config/systemd/user && cp judge/systemd/autoshift-judge.service ~/.config/systemd/user/
-systemctl --user daemon-reload && systemctl --user enable --now autoshift-judge
-autoshift-judge doctor
+uv tool install "autoshift-judge[onnx] @ git+https://github.com/Aryan1092raj/Autoshift#subdirectory=judge" &&
+autoshift-judge setup &&
+claude plugin marketplace add Aryan1092raj/Autoshift &&
+claude plugin install autoshift@autoshift
 ```
 
-The service listens only on `127.0.0.1:8765`, with one CPU thread and at most 800 MB of memory. Without the `onnx` extra, the judge falls back to the rules judge.
+`autoshift-judge setup` downloads the model (176 MB), checks it against pinned SHA-256 checksums, and runs the judge as a background service. Run it again at any time to repair the install. `autoshift-judge doctor` shows what is working.
 
-Then, in Claude Code:
-
-```text
-/plugin marketplace add Aryan1092raj/Autoshift
-/plugin install autoshift@autoshift
-```
+The service listens only on `127.0.0.1:8765` and uses one CPU thread. On Linux, systemd also limits it to 800 MB of memory. Setup does not install a service on Windows or on Linux without systemd; keep `autoshift-judge serve` running there yourself.
 
 Settings: `/autoshift settings`. To delete what the judge learned: `autoshift-judge memory clear`.
 
@@ -92,6 +91,10 @@ python -m unittest discover -s training/tests
 ```
 
 The mod tests in `mod/tests/` run inside the Claude Code plugin harness.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful next step is measuring the tokens saved against a fixed effort level.
 
 ## Licence
 
