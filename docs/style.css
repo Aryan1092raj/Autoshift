@@ -105,12 +105,17 @@ pre { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radiu
 /* Phones and narrow windows: the shifter sits on top and the page may scroll. */
 @media (max-width: 900px) {
   main { display: block; }
-  .stage { position: sticky; top: 0; z-index: 1; height: 38dvh; background: var(--black); }
+  .stage { height: max(38dvh, 260px); }
   .side { max-width: none; margin-top: 16px; }
   h1 { font-size: clamp(2.5rem, 11vw, 4rem); }
   .tabs { gap: 0; justify-content: space-between; }
   .picks button { min-height: 44px; }
   .panels { min-height: 0; }
+}
+/* On tall phones the shifter stays in view while you pick; the scroll padding keeps focused controls out from under it. */
+@media (max-width: 900px) and (min-height: 700px) {
+  html { scroll-padding-top: 40dvh; }
+  .stage { position: sticky; top: 0; z-index: 1; height: 38dvh; background: var(--black); }
 }
 @media (max-width: 380px) { .tabs button { font-size: 0.9rem; } }
 @media (min-width: 901px) and (max-height: 700px) {
