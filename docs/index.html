@@ -52,16 +52,10 @@
           <button type="button" data-gear="medium" data-sure="63"><span>fix the failing test in tests/test_auth.py</span><b>medium</b></button>
           <button type="button" data-gear="high" data-sure="50"><span>add pagination to the /orders endpoint with tests</span><b>high</b></button>
           <button type="button" data-gear="xhigh" data-sure="57"><span>find the root cause of an intermittent deadlock</span><b>xhigh</b></button>
+          <button type="button" data-gear="max" data-sure="82"><span>use max effort and find the root cause of this crash</span><b>max</b></button>
           <button type="button" data-gear="haiku" data-sure="45"><span>clean this up</span><b>ask Haiku</b></button>
         </div>
-        <form id="try">
-          <label for="prompt">Your own prompt, judged by simple rules in this page</label>
-          <div class="row">
-            <input id="prompt" name="prompt" type="text" autocomplete="off" maxlength="2000" required placeholder="refactor the whole repo">
-            <button class="button" type="submit">Shift</button>
-          </div>
-          <p class="note">The trained model (176 MB) runs on your machine once installed, not here.</p>
-        </form>
+        <p class="note">The model (176 MB) runs on your machine once installed.</p>
       </section>
 
       <section role="tabpanel" id="panel-how" aria-labelledby="tab-how" hidden>
@@ -69,7 +63,7 @@
           <li>You send a prompt in Claude Code.</li>
           <li>A small model on your CPU picks a level, from low to max.</li>
           <li>If it is unsure, it asks Claude Haiku. In our tests that was 11% of prompts on one set and 15.5% on the other.</li>
-          <li>Autoshift sets <code>/effort</code>, and Claude answers.</li>
+          <li>Autoshift sets <code>/effort</code> and Claude answers.</li>
         </ol>
         <p>Change a level it picked and it remembers your choice for similar prompts. Those lessons stay in a file on your machine.</p>
       </section>
@@ -93,7 +87,7 @@ autoshift-judge setup &amp;&amp;
 claude plugin marketplace add Aryan1092raj/Autoshift &amp;&amp;
 claude plugin install autoshift@autoshift</code></pre>
         <button class="button" type="button" id="copy">Copy commands</button>
-        <p>Paste into a terminal, then restart Claude Code. You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, and Linux with systemd or macOS 14+ on Apple silicon.</p>
+        <p>Paste into a terminal, then restart Claude Code. You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and either Linux with systemd or macOS 14+ on Apple silicon.</p>
         <p>Using another agent? Get the rules-only <a href="https://www.agensi.io/skills/autoshift">Autoshift skill on Agensi</a>.</p>
       </section>
     </div>
@@ -104,6 +98,6 @@ claude plugin install autoshift@autoshift</code></pre>
   <p>MIT licensed. A fork of <a href="https://github.com/HeyCubit/effortless">effortless</a> by HeyCubit.</p>
   <p>Not affiliated with Anthropic.</p>
 </footer>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

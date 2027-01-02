@@ -69,7 +69,7 @@ h1 { margin: 0; font-size: clamp(2.75rem, min(5.6vw, 11.5vh), 6rem); font-stretc
 .panels { min-height: 326px; padding-top: 12px; }
 .panels section > * + * { margin-top: 12px; }
 
-.picks p, .try label, form label { display: block; font-size: 0.875rem; color: var(--muted); }
+.picks p { font-size: 0.875rem; color: var(--muted); }
 .picks button {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; width: calc(100% + 20px); min-height: 34px; padding: 4px 10px; margin: 0 -10px;
   border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
@@ -79,12 +79,6 @@ h1 { margin: 0; font-size: clamp(2.75rem, min(5.6vw, 11.5vh), 6rem); font-stretc
 .picks button[aria-pressed="true"] { background: #1a1c1f; }
 .picks button[aria-pressed="true"] b { color: var(--red); }
 
-.row { display: flex; gap: 8px; margin: 6px 0; }
-.row input {
-  flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 8px;
-  background: var(--panel); color: var(--ink); font: inherit; caret-color: var(--red);
-}
-.row input::placeholder { color: #8d9198; }
 .note { font-size: 0.875rem; }
 .button {
   min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--ink); color: var(--black);

@@ -10,7 +10,7 @@ Autoshift sets Claude Code's `/effort` for you. A small model on your CPU reads 
 
 ## Install
 
-You need Claude Code, [uv](https://docs.astral.sh/uv/getting-started/installation/), and Linux with systemd or macOS 14+ on Apple silicon.
+You need Claude Code and [uv](https://docs.astral.sh/uv/getting-started/installation/) on Linux with systemd or macOS 14+ on Apple silicon.
 
 ```bash
 uv tool install --python 3.13 "autoshift-judge[onnx] @ git+https://github.com/Aryan1092raj/Autoshift#subdirectory=judge" &&
@@ -37,7 +37,7 @@ The model runs on your machine. When it isn't sure about a prompt, it asks Claud
 
 On test prompts labelled by larger models, it picked the exact level 72.6% of the time and was within one level 95.8% of the time. It takes about 17 ms per prompt. I haven't measured how many tokens it saves yet.
 
-The [model](https://huggingface.co/aryanraj1092/autoshift-judge-mmbert-small) is on Hugging Face, and you can [train your own](training/README.md).
+The [model](https://huggingface.co/aryanraj1092/autoshift-judge-mmbert-small) is on Hugging Face. You can also [train your own](training/README.md).
 
 ## Uninstall
 
@@ -53,7 +53,7 @@ The model and saved choices stay in `~/.local/share/autoshift`. Delete that fold
 
 ## Other agents
 
-There is also a [skill on Agensi](https://www.agensi.io/skills/autoshift) for agents that can't run the mod. It suggests a level using simple rules, and you set it yourself.
+There is also a [skill on Agensi](https://www.agensi.io/skills/autoshift) for agents that can't run the mod. It suggests a level using simple rules and you set it yourself.
 
 ## Contributing
 
