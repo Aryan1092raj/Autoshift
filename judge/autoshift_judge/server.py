@@ -14,6 +14,7 @@ from __future__ import annotations
 import hmac
 import json
 import logging
+import socketserver
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -139,13 +140,21 @@ def make_handler(backend: Backend, token: str | None):
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        # HTTPServer also looks up the host's full name here, which takes about 30 s on some Macs.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def serve(host: str, port: int, model_dir: str | None, token: str | None = None, threads: int = 1,
           learn: bool = True, lessons: str | None = None) -> ThreadingHTTPServer:
     if host not in ("127.0.0.1", "::1", "localhost") and not token:
         raise SystemExit("refusing to listen beyond localhost without --token-file")
     backend = Backend(model_dir, threads=threads, memory=Memory(lessons, enabled=learn))
-    httpd = ThreadingHTTPServer((host, port), make_handler(backend, token))
-    httpd.daemon_threads = True
+    httpd = Server((host, port), make_handler(backend, token))
     log.info("autoshift-judge %s on http://%s:%d (%s, %s)", __version__, host, port, backend.name,
              f"{len(backend.memory)} lessons" if learn else "learning off")
     return httpd

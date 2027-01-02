@@ -57,3 +57,5 @@ jobs:
           curl -fsS http://127.0.0.1:8765/v1/judge -H 'Content-Type: application/json' \
             -d '{"next_message": "rename getUser to fetchUser in src/api.ts"}' | tee verdict.json
           python3 -c 'import json; assert json.load(open("verdict.json"))["effort"] == "low"'
+      - if: failure()
+        run: tail -n 50 ~/Library/Logs/autoshift-judge.log || journalctl --user -u autoshift-judge --no-pager
