@@ -121,7 +121,7 @@ The model and what the judge learned stay in `~/.local/share/autoshift`. Delete 
 
 ## Skill version
 
-`skill/autoshift/` is a standalone skill for agents that cannot run the mod. It recommends an effort level for a task or for each step of a plan, using the rules judge only, and you set the level yourself. To package it:
+`skill/autoshift/` is a standalone skill for agents that cannot run the mod, also listed [on Agensi](https://www.agensi.io/skills/autoshift). It recommends an effort level for a task or for each step of a plan, using the rules judge only, and you set the level yourself. To package it:
 
 ```bash
 (cd skill/autoshift && zip -X ~/autoshift-skill.zip SKILL.md references/levels.md scripts/pick_effort.py)
