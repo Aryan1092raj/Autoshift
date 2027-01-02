@@ -30,7 +30,7 @@ To see the website, run `python3 -m http.server -d docs` and open `http://localh
 
 1. Fork the repo and create a branch from `main`.
 2. Make one change per pull request, and add a test when behavior changes.
-3. Run the tests above. CI runs them again on Linux and macOS.
+3. Run the tests above. CI runs the judge tests on Linux and macOS, and the training tests on Linux.
 4. In the description, say what was wrong, what changed and how you checked it.
 
 Contributions are released under the [MIT license](LICENSE).
