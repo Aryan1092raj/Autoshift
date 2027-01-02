@@ -5,7 +5,7 @@
 
 Autoshift is a Claude Code mod that sets the reasoning effort for each prompt. A small model reads the prompt on your CPU and picks a level from `low` to `max`, and the mod sets `/effort` before Claude answers.
 
-[![A gear knob with a face sits in the high slot of a gate marked with effort levels](docs/og.png)](https://aryan1092raj.github.io/Autoshift/)
+[![The Autoshift website: example prompts on the left, and a 3D gear shifter with a red knob in the xhigh slot on the right](docs/screenshot.png)](https://aryan1092raj.github.io/Autoshift/)
 
 **[Try it in your browser](https://aryan1092raj.github.io/Autoshift/)**
 
@@ -121,7 +121,7 @@ The model and what the judge learned stay in `~/.local/share/autoshift`. Delete 
 
 ## Skill version
 
-`skill/autoshift/` is a standalone skill for agents that cannot run the mod. It recommends an effort level for a task or for each step of a plan, using the rules judge only, and you set the level yourself. To package it:
+`skill/autoshift/` is a standalone skill for agents that cannot run the mod, also listed [on Agensi](https://www.agensi.io/skills/autoshift). It recommends an effort level for a task or for each step of a plan, using the rules judge only, and you set the level yourself. To package it:
 
 ```bash
 (cd skill/autoshift && zip -X ~/autoshift-skill.zip SKILL.md references/levels.md scripts/pick_effort.py)
